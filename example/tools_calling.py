@@ -11,7 +11,7 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 # 1. Define the actual Python function
 
-def get_task_status(task_id: str):
+
 def get_task_status(task_id: str):
     tasks = {
         "101": {"status": "Running", "worker_id": "W-01"},
@@ -98,29 +98,44 @@ tools = [
 
 # 4. Create conversation context
 
+
 messages = [
     {
+        "role": "system",
+        "content": (
+            "Use available tools to answer questions. "
+            "Do not invent task or worker information. "
+            "Base your answers on actual tool results."
+        )
+    },
+    {
         "role": "user",
-        "content": "Use the available tool to find the status of task 102."
+        "content": (
+            "Find the status of task 102 and tell me "
+            "which worker was assigned to it, its status "
+            "and how much memory it has."
+        )
     }
 ]
 
+MAX_STEPS = 10
 
-# 5. First LLM request
+for step in range(MAX_STEPS):
 
-response = client.chat.completions.create(
-    model=os.getenv("GROQ_MODEL"),
-    messages=messages,
-    tools=tools,
-    tool_choice="auto"
-)
+    print(f"\n[HARNESS] Step {step + 1}")
 
-message = response.choices[0].message
+    response = client.chat.completions.create(
+        model=os.getenv("GROQ_MODEL"),
+        messages=messages,
+        tools=tools,
+        tool_choice="auto"
+    )
 
+    message = response.choices[0].message
 
-# 6. Handle tool requests
-
-if message.tool_calls:
+    if not message.tool_calls:
+        print("[LLM] Final answer:", message.content)
+        break
 
     messages.append(message)
 
@@ -139,7 +154,6 @@ if message.tool_calls:
 
         result = function_to_call(**arguments)
 
-        print("[HARNESS] Executed:", function_name)
         print("[TOOL] Result:", result)
 
         messages.append({
@@ -148,18 +162,7 @@ if message.tool_calls:
             "content": json.dumps(result)
         })
 
-
-    # 7. Second LLM request with tool results
-
-    final_response = client.chat.completions.create(
-        model=os.getenv("GROQ_MODEL"),
-        messages=messages,
-        tools=tools,
-        tool_choice="none"
-    )
-
-    print("[LLM] Final answer:",
-          final_response.choices[0].message.content)
-
 else:
-    print("[LLM]", message.content)
+    print("[HARNESS] Maximum steps reached.")
+
+
