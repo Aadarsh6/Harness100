@@ -12,29 +12,49 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 # 1. Define the actual Python function
 
 def get_task_status(task_id: str):
+def get_task_status(task_id: str):
     tasks = {
-        "101": "Running",
-        "102": "Failed",
-        "103": "Completed"
+        "101": {"status": "Running", "worker_id": "W-01"},
+        "102": {"status": "Failed", "worker_id": "W-07"},
+        "103": {"status": "Completed", "worker_id": "W-03"}
     }
 
     if task_id not in tasks:
         return {
             "success": False,
-            "error": "Task not found",
-            "task_id": task_id
+            "error": "Task not found"
         }
 
     return {
         "success": True,
         "task_id": task_id,
-        "status": tasks[task_id]
+        **tasks[task_id]   ## this ** is doing same work as JS ... spread operator
     }
 
+
+def get_worker_info(worker_id: str):
+    workers = {
+        "W-01": {"status": "Online", "memory_mb": 512},
+        "W-07": {"status": "Offline", "memory_mb": 256},
+        "W-03": {"status": "Online", "memory_mb": 1024}
+    }
+
+    if worker_id not in workers:
+        return {
+            "success": False,
+            "error": "Worker not found"
+        }
+
+    return {
+        "success": True,
+        "worker_id": worker_id,
+        **workers[worker_id]  
+    }
 # 2. Register available functions
 
 available_functions = {
-    "get_task_status": get_task_status
+    "get_task_status": get_task_status,
+    "get_worker_info": get_worker_info
 }
 
 
@@ -45,16 +65,31 @@ tools = [
         "type": "function",
         "function": {
             "name": "get_task_status",
-            "description": "Get the current status of a task using its ID",
+            "description": "Get the status and assigned worker ID of a task",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "task_id": {
-                        "type": "string",
-                        "description": "The unique ID of the task"
+                        "type": "string"
                     }
                 },
                 "required": ["task_id"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_worker_info",
+            "description": "Get a worker's status and allocated memory",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "worker_id": {
+                        "type": "string"
+                    }
+                },
+                "required": ["worker_id"]
             }
         }
     }
