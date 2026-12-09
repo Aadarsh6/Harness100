@@ -1,9 +1,12 @@
+from jsonschema import Draft202012Validator
+
 
 class ToolRegistry:
 
     def __init__(self):
         self.functions = {}
         self.schemas = []
+        self.validators = {}
 
     def register(self, function, description, parameters):
 
@@ -12,7 +15,11 @@ class ToolRegistry:
         if name in self.functions:
             raise ValueError(f"Tool already registered: {name}")
 
+        Draft202012Validator.check_schema(parameters)
+
         self.functions[name] = function
+
+        self.validators[name] = Draft202012Validator(parameters)
 
         self.schemas.append({
             "type": "function",
@@ -30,6 +37,8 @@ class ToolRegistry:
 
         if name not in self.functions:
             raise ValueError(f"Unknown tool: {name}")
+
+        self.validators[name].validate(arguments)
 
         function = self.functions[name]
 
