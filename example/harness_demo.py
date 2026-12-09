@@ -105,3 +105,12 @@ result = harness.run(
 )
 
 print("\nFinal result:", result)
+
+print("\n--- Gateway Metrics ---")
+
+print(
+    json.dumps(
+        gateway.get_metrics(),
+        indent=4
+    )
+)
