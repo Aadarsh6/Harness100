@@ -1,4 +1,5 @@
 import json
+from jsonschema import ValidationError
 
 
 class Harness:
@@ -31,6 +32,14 @@ class Harness:
             result = self.registry.execute(name, arguments)
     
             return json.dumps(result)
+
+        except ValidationError as error:
+
+            return json.dumps({
+                "success": False,
+                "error": "Argument validation failed",
+                "details": error.message
+            })
     
         except Exception as error:
         
@@ -47,7 +56,7 @@ class Harness:
 
 
     def run(self, task, instructions):
-    
+
         messages = [
             {
                 "role": "system",
@@ -58,11 +67,11 @@ class Harness:
                 "content": task
             }
         ]
-    
+
         for step in range(self.max_steps):
-        
+
             print(f"\n[HARNESS] Step {step + 1}")
-    
+
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
@@ -70,15 +79,15 @@ class Harness:
                 tool_choice="auto",
                 temperature=0.2
             )
-    
+
             choice = response.choices[0]
             message = choice.message
-    
+
             print("[DEBUG] Finish reason:", choice.finish_reason)
             print("[DEBUG] Tool calls:", len(message.tool_calls or []))
-    
+
             if not message.tool_calls:
-            
+
                 return {
                     "status": (
                         "finished"
@@ -88,33 +97,32 @@ class Harness:
                     "output": message.content,
                     "steps": step + 1
                 }
-    
+
             messages.append(message)
-    
+
             for tool_call in message.tool_calls:
-            
+
                 name = tool_call.function.name
                 raw_arguments = tool_call.function.arguments
-    
+
                 print("[LLM] Requested:", name)
                 print("[LLM] Arguments:", raw_arguments)
-    
+
                 result = self._execute_tool(
                     name,
                     raw_arguments
                 )
-    
+
                 print("[TOOL] Result:", result)
-    
+
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
                     "content": result
                 })
-    
+
         return {
             "status": "max_steps_reached",
             "output": None,
             "steps": self.max_steps
         }
-    
