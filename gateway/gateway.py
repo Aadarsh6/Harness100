@@ -28,6 +28,8 @@ class LLMGateway(BaseProvider):
                 self.metrics.retries += 1
 
             start = time.perf_counter()
+                    #?time.perf_counter()
+                    #? It is a high-resolution clock designed for measuring elapsed time.
 
             try:
 
