@@ -88,6 +88,11 @@ def test_permanent_error(mock_sleep):
     mock_sleep.assert_not_called()
 
 
+#!What is @patch?
+#?We are replacing time.sleep() with a mock function during testing.
+#?This means we can verify that the gateway requested a five-second wait without actually waiting five seconds.
+
+
 @patch("gateway.gateway.time.sleep")
 def test_retry_after(mock_sleep):
 

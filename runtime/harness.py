@@ -1,6 +1,8 @@
 
 import json
+
 from jsonschema import ValidationError
+
 from gateway.base import BaseProvider
 from gateway.errors import ProviderError
 
@@ -40,6 +42,7 @@ class Harness:
             return json.dumps(result)
 
         except ValidationError as error:
+
             return json.dumps({
                 "success": False,
                 "error": "Argument validation failed",
@@ -73,6 +76,8 @@ class Harness:
 
             print(f"\n[HARNESS] Step {step + 1}")
 
+            # 1. Request a response through the provider
+
             try:
                 response = self.provider.complete(
                     messages=messages,
@@ -88,7 +93,46 @@ class Harness:
                     "error": error.code
                 }
 
+            print("[DEBUG] Finish reason:", response.finish_reason)
+            print("[DEBUG] Tool calls:", len(response.tool_calls))
+
+            # 2. Handle final responses
+
+            if not response.tool_calls:
+
+                output = response.content
+
+                if response.finish_reason != "stop" or not output:
+                    status = "incomplete"
+
+                elif verifier is None:
+                    status = "finished"
+
+                else:
+                    try:
+                        if verifier(output):
+                            status = "verified"
+                        else:
+                            status = "verification_failed"
+
+                    except Exception as error:
+                        print(
+                            "[VERIFIER ERROR]",
+                            type(error).__name__
+                        )
+                        status = "verification_error"
+
+                return {
+                    "status": status,
+                    "output": output,
+                    "steps": step + 1
+                }
+
+            # 3. Store the assistant's tool request
+
             messages.append(response.to_message())
+
+            # 4. Execute requested tools
 
             for tool_call in response.tool_calls:
 
@@ -110,6 +154,8 @@ class Harness:
                     "tool_call_id": tool_call.id,
                     "content": result
                 })
+
+        # 5. Execution budget exhausted
 
         return {
             "status": "max_steps_reached",
