@@ -6,6 +6,7 @@ from groq import Groq
 
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
+from gateway.providers.groq_provider import GroqProvider
 
 load_dotenv()
 
@@ -55,9 +56,13 @@ registry.register(
 )
 
 
-harness = Harness(
+provider = GroqProvider(
     client=client,
-    model=os.getenv("GROQ_MODEL"),
+    model=os.getenv("GROQ_MODEL")
+)
+
+harness = Harness(
+    provider=provider,
     registry=registry,
     max_steps=10
 )
