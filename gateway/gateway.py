@@ -3,6 +3,7 @@ import time
 
 from gateway.base import BaseProvider
 from gateway.errors import ProviderError
+from gateway.metrics import GatewayMetrics
 
 
 class LLMGateway(BaseProvider):
@@ -15,17 +16,29 @@ class LLMGateway(BaseProvider):
         self.provider = provider
         self.max_attempts = max_attempts
 
+        self.metrics = GatewayMetrics()
+
     def complete(self, messages, tools):
 
         for attempt in range(self.max_attempts):
 
+            self.metrics.total_attempts += 1
+
+            if attempt > 0:
+                self.metrics.retries += 1
+
+            start = time.perf_counter()
+
             try:
-                return self.provider.complete(
+
+                response = self.provider.complete(
                     messages=messages,
                     tools=tools
                 )
 
             except ProviderError as error:
+
+                self.metrics.failed_attempts += 1
 
                 print("[GATEWAY] Error:", error.code)
 
@@ -36,7 +49,7 @@ class LLMGateway(BaseProvider):
                 if not error.retryable or last_attempt:
                     raise
 
-                delay = 2 ** attempt #? Instead of immediately sending another request after a failure, we progressively increase the waiting time.
+                delay = 2 ** attempt
 
                 if error.retry_after is not None:
                     delay = max(delay, error.retry_after)
@@ -44,9 +57,48 @@ class LLMGateway(BaseProvider):
                 if delay > 30:
                     raise
 
-                print(
-                    f"[GATEWAY] Retrying in {delay}s "
-                    f"(attempt {attempt + 2}/{self.max_attempts})"
-                )
+            except Exception:
 
-                time.sleep(delay)
+                self.metrics.failed_attempts += 1
+                raise
+
+            else:
+
+                self.metrics.successful_attempts += 1
+
+                if response.usage is not None:
+
+                    self.metrics.responses_with_usage += 1
+
+                    self.metrics.prompt_tokens += (
+                        response.usage.prompt_tokens
+                    )
+
+                    self.metrics.completion_tokens += (
+                        response.usage.completion_tokens
+                    )
+
+                    self.metrics.total_tokens += (
+                        response.usage.total_tokens
+                    )
+
+                return response
+
+            finally:
+
+                elapsed_ms = (
+                    time.perf_counter() - start
+                ) * 1000
+
+                self.metrics.total_latency_ms += elapsed_ms
+
+            print(
+                f"[GATEWAY] Retrying in {delay}s "
+                f"(attempt {attempt + 2}/{self.max_attempts})"
+            )
+
+            time.sleep(delay)
+
+    def get_metrics(self):
+
+        return self.metrics.snapshot()
