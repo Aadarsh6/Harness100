@@ -23,8 +23,12 @@ class ModelResponse:
     finish_reason: str
     tool_calls: list[ToolCall]
     usage: TokenUsage | None = None
+    assistant_message: dict | None = None
 
     def to_message(self):
+        if self.assistant_message is not None:
+            return self.assistant_message
+
 
         message = {
             "role": "assistant",
