@@ -23,7 +23,6 @@ registry.register(
 
 harness = Harness(
     client=None,
-    model=None,
     registry=registry
 )
 
