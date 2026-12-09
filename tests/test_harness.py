@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
+from gateway.providers.groq_provider import GroqProvider
 
 
 # ==========================================
@@ -29,9 +30,13 @@ def create_harness(output, finish_reason="stop"):
         SimpleNamespace(choices=[choice])
     )
 
-    return Harness(
+    provider = GroqProvider(
         client=client,
-        model="mock-model",
+        model="mock-model"
+    )
+
+    return Harness(
+        provider=provider,
         registry=ToolRegistry()
     )
 
@@ -175,9 +180,13 @@ def test_multi_step_execution():
         mock_response(content="400")
     ]
 
-    harness = Harness(
+    provider = GroqProvider(
         client=client,
-        model="mock-model",
+        model="mock-model"
+    )
+
+    harness = Harness(
+        provider=provider,
         registry=registry
     )
 
@@ -218,9 +227,13 @@ def test_max_steps_enforced():
         for step in range(1, 4)
     ]
 
-    harness = Harness(
+    provider = GroqProvider(
         client=client,
-        model="mock-model",
+        model="mock-model"
+    )
+
+    harness = Harness(
+        provider=provider,
         registry=ToolRegistry(),
         max_steps=3
     )
@@ -252,7 +265,7 @@ def test_context_isolation():
     )
 
     calls = (
-        harness.client.chat.completions.create.call_args_list
+        harness.provider.client.chat.completions.create.call_args_list
     )
 
     first_messages = calls[0].kwargs["messages"]
