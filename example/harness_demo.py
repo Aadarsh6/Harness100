@@ -7,10 +7,15 @@ from groq import Groq
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
 from gateway.providers.groq_provider import GroqProvider
+from gateway.gateway import LLMGateway
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+client = Groq(
+    api_key=os.getenv("GROQ_API_KEY"),
+    max_retries=0,
+    timeout=20.0
+)
 
 
 def get_order(order_id: str):
@@ -61,8 +66,13 @@ provider = GroqProvider(
     model=os.getenv("GROQ_MODEL")
 )
 
-harness = Harness(
+gateway = LLMGateway(
     provider=provider,
+    max_attempts=3
+)
+
+harness = Harness(
+    provider=gateway,
     registry=registry,
     max_steps=10
 )

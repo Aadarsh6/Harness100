@@ -36,7 +36,7 @@ class LLMGateway(BaseProvider):
                 if not error.retryable or last_attempt:
                     raise
 
-                delay = 2 ** attempt
+                delay = 2 ** attempt #? Instead of immediately sending another request after a failure, we progressively increase the waiting time.
 
                 if error.retry_after is not None:
                     delay = max(delay, error.retry_after)
