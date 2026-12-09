@@ -11,12 +11,21 @@ class ToolCall:
 
 
 @dataclass
+class TokenUsage:
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+
+
+@dataclass
 class ModelResponse:
     content: str | None
     finish_reason: str
     tool_calls: list[ToolCall]
+    usage: TokenUsage | None = None
 
     def to_message(self):
+
         message = {
             "role": "assistant",
             "content": self.content
