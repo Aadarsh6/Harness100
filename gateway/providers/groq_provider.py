@@ -3,7 +3,12 @@ import math
 
 from groq import APIConnectionError, APIStatusError
 
-from gateway.base import BaseProvider, ModelResponse, ToolCall
+from gateway.base import (
+    BaseProvider,
+    ModelResponse,
+    ToolCall,
+    TokenUsage
+)
 from gateway.errors import ProviderError
 
 
@@ -90,8 +95,20 @@ class GroqProvider(BaseProvider):
             for call in message.tool_calls or []
         ]
 
+        usage = getattr(response, "usage", None)
+
+        token_usage = None
+
+        if usage is not None:
+            token_usage = TokenUsage(
+                prompt_tokens=usage.prompt_tokens,
+                completion_tokens=usage.completion_tokens,
+                total_tokens=usage.total_tokens
+            )
+
         return ModelResponse(
             content=message.content,
             finish_reason=choice.finish_reason,
-            tool_calls=tool_calls
+            tool_calls=tool_calls,
+            usage=token_usage
         )
