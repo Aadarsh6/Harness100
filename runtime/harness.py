@@ -55,7 +55,7 @@ class Harness:
 
 
 
-    def run(self, task, instructions):
+    def run(self, task, instructions, verifier = None):
 
         messages = [
             {
@@ -88,13 +88,28 @@ class Harness:
 
             if not message.tool_calls:
 
+                output = message.content
+
+                if choice.finish_reason != "stop" or not output:
+                    status = "incomplete"
+
+                elif verifier is None:
+                    status = "finished"
+
+                else:
+                    try:
+                        if verifier(output):
+                            status = "verified"
+                        else:
+                            status = "verification_failed"
+
+                    except Exception as error:
+                        print("[VERIFIER ERROR]", type(error).__name__)
+                        status = "verification_error"
+
                 return {
-                    "status": (
-                        "finished"
-                        if choice.finish_reason == "stop"
-                        else "incomplete"
-                    ),
-                    "output": message.content,
+                    "status": status,
+                    "output": output,
                     "steps": step + 1
                 }
 

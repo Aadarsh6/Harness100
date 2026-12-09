@@ -1,5 +1,6 @@
 
 import os
+import json
 from dotenv import load_dotenv
 from groq import Groq
 
@@ -61,12 +62,31 @@ harness = Harness(
     max_steps=10
 )
 
+def verify_order(output):
+
+    expected = {
+        "product": "Keyboard",
+        "location": "Delhi"
+    }
+
+    try:
+        actual = json.loads(output)
+    except json.JSONDecodeError:
+        return False
+
+    return actual == expected
+
+
 result = harness.run(
     task="Find the product and current shipment location of order 501.",
     instructions=(
         "You are an order tracking assistant. "
-        "Use available tools and do not invent information."
-    )
+        "Use available tools and do not invent information. "
+        "Return only a valid JSON object containing "
+        "the keys product and location. "
+        "Do not use Markdown or code fences."
+    ),
+    verifier=verify_order
 )
 
 print("\nFinal result:", result)
