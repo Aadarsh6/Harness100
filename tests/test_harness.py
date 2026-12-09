@@ -281,3 +281,28 @@ def test_context_isolation():
 
     assert second_messages[0]["content"] == "Second instructions"
     assert second_messages[1]["content"] == "Second task"
+
+
+
+def test_provider_failure():
+
+    from gateway.errors import ProviderError
+
+    provider = Mock()
+
+    provider.complete.side_effect = ProviderError(
+        "server_error",
+        retryable=True
+    )
+
+    harness = Harness(
+        provider=provider,
+        registry=ToolRegistry()
+    )
+
+    result = harness.run("Complete task", "Use tools")
+
+    assert result["status"] == "provider_error"
+    assert result["error"] == "server_error"
+    assert result["output"] is None
+    assert result["steps"] == 1
