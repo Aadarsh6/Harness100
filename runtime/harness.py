@@ -1,61 +1,61 @@
+
 import json
 from jsonschema import ValidationError
+from gateway.base import BaseProvider
 
 
 class Harness:
 
-    def __init__(self, client, model, registry, max_steps=10):
-        self.client = client
-        self.model = model
+    def __init__(
+        self,
+        provider: BaseProvider,
+        registry,
+        max_steps=10
+    ):
+        self.provider = provider
         self.registry = registry
         self.max_steps = max_steps
-
 
     def _execute_tool(self, name, raw_arguments):
 
         try:
             arguments = json.loads(raw_arguments)
-    
+
         except json.JSONDecodeError:
             return json.dumps({
                 "success": False,
                 "error": "Invalid JSON arguments"
             })
-    
+
         if not isinstance(arguments, dict):
             return json.dumps({
                 "success": False,
                 "error": "Arguments must be a JSON object"
             })
-    
+
         try:
             result = self.registry.execute(name, arguments)
-    
+
             return json.dumps(result)
 
         except ValidationError as error:
-
             return json.dumps({
                 "success": False,
                 "error": "Argument validation failed",
                 "details": error.message
             })
-    
+
         except Exception as error:
-        
+
             print("[TOOL ERROR]", type(error).__name__)
-    
+
             return json.dumps({
                 "success": False,
                 "error": "Tool execution failed",
                 "error_type": type(error).__name__
             })
 
-    
-
-
-
-    def run(self, task, instructions, verifier = None):
+    def run(self, task, instructions, verifier=None):
 
         messages = [
             {
@@ -72,25 +72,19 @@ class Harness:
 
             print(f"\n[HARNESS] Step {step + 1}")
 
-            response = self.client.chat.completions.create(
-                model=self.model,
+            response = self.provider.complete(
                 messages=messages,
-                tools=self.registry.get_schemas(),
-                tool_choice="auto",
-                temperature=0.2
+                tools=self.registry.get_schemas()
             )
 
-            choice = response.choices[0]
-            message = choice.message
+            print("[DEBUG] Finish reason:", response.finish_reason)
+            print("[DEBUG] Tool calls:", len(response.tool_calls))
 
-            print("[DEBUG] Finish reason:", choice.finish_reason)
-            print("[DEBUG] Tool calls:", len(message.tool_calls or []))
+            if not response.tool_calls:
 
-            if not message.tool_calls:
+                output = response.content
 
-                output = message.content
-
-                if choice.finish_reason != "stop" or not output:
+                if response.finish_reason != "stop" or not output:
                     status = "incomplete"
 
                 elif verifier is None:
@@ -113,12 +107,12 @@ class Harness:
                     "steps": step + 1
                 }
 
-            messages.append(message)
+            messages.append(response.to_message())
 
-            for tool_call in message.tool_calls:
+            for tool_call in response.tool_calls:
 
-                name = tool_call.function.name
-                raw_arguments = tool_call.function.arguments
+                name = tool_call.name
+                raw_arguments = tool_call.arguments
 
                 print("[LLM] Requested:", name)
                 print("[LLM] Arguments:", raw_arguments)
