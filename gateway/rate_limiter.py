@@ -2,6 +2,7 @@
 import time
 import json
 
+from dataclasses import dataclass
 from collections import deque
 from threading import Lock
 
@@ -30,6 +31,14 @@ def estimate_request_tokens(
     estimated_input = (input_bytes + 2) // 3
 
     return estimated_input + output_allowance
+
+
+@dataclass(eq=False)
+class Reservation:
+
+    timestamp: float
+    tokens: int
+    settled: bool = False
 
 
 class SlidingWindowRateLimiter:
@@ -62,8 +71,7 @@ class SlidingWindowRateLimiter:
         self.max_tokens = max_tokens
         self.window_seconds = window_seconds
 
-        self.timestamps = deque()
-        self.token_costs = deque()
+        self._reservations = deque()
 
         self.tokens_in_window = 0
 
@@ -71,6 +79,39 @@ class SlidingWindowRateLimiter:
 
         self.clock = clock
         self.sleep = sleep
+
+    @property
+    def timestamps(self):
+
+        with self.lock:
+
+            return deque(
+                reservation.timestamp
+                for reservation in self._reservations
+            )
+
+    @property
+    def token_costs(self):
+
+        with self.lock:
+
+            return deque(
+                reservation.tokens
+                for reservation in self._reservations
+            )
+
+    def _remove_expired(self, now):
+
+        cutoff = now - self.window_seconds
+
+        while (
+            self._reservations
+            and self._reservations[0].timestamp <= cutoff
+        ):
+
+            expired = self._reservations.popleft()
+
+            self.tokens_in_window -= expired.tokens
 
     def acquire(self, estimated_tokens=None):
 
@@ -101,27 +142,10 @@ class SlidingWindowRateLimiter:
 
                 now = self.clock()
 
-                cutoff = now - self.window_seconds
-
-                # Remove expired reservations
-
-                while (
-                    self.timestamps
-                    and self.timestamps[0] <= cutoff
-                ):
-
-                    self.timestamps.popleft()
-
-                    expired_cost = (
-                        self.token_costs.popleft()
-                    )
-
-                    self.tokens_in_window -= expired_cost
-
-                # Check both quotas
+                self._remove_expired(now)
 
                 request_available = (
-                    len(self.timestamps)
+                    len(self._reservations)
                     < self.max_requests
                 )
 
@@ -131,22 +155,65 @@ class SlidingWindowRateLimiter:
                     <= self.max_tokens
                 )
 
-                # Reserve both atomically
-
                 if request_available and tokens_available:
 
-                    self.timestamps.append(now)
+                    reservation = Reservation(
+                        timestamp=now,
+                        tokens=cost
+                    )
 
-                    self.token_costs.append(cost)
+                    self._reservations.append(
+                        reservation
+                    )
 
                     self.tokens_in_window += cost
 
-                    return
+                    return reservation
 
                 wait_time = (
-                    self.timestamps[0]
+                    self._reservations[0].timestamp
                     + self.window_seconds
                     - now
                 )
 
             self.sleep(wait_time)
+
+    def reconcile(self, reservation, actual_tokens):
+
+        if self.max_tokens is None:
+            return False
+
+        if (
+            not isinstance(actual_tokens, int)
+            or isinstance(actual_tokens, bool)
+            or actual_tokens < 0
+        ):
+            raise ValueError(
+                "actual_tokens must be a non-negative integer"
+            )
+
+        with self.lock:
+
+            self._remove_expired(self.clock())
+
+            # Ignore expired or foreign reservations
+
+            if reservation not in self._reservations:
+                return False
+
+            # Prevent duplicate reconciliation
+
+            if reservation.settled:
+                return False
+
+            difference = (
+                actual_tokens - reservation.tokens
+            )
+
+            self.tokens_in_window += difference
+
+            reservation.tokens = actual_tokens
+
+            reservation.settled = True
+
+            return True
