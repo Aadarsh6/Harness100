@@ -587,3 +587,78 @@ The issue was resolved by explicitly configuring the token budget, token estimat
 All 60 automated tests passed.
 
 The corrected
+
+
+## 2026-12-10 — Session-Level Provider Failover and Fault Injection
+
+### Objective
+
+Improve agent reliability by allowing automatic fallback to an alternative LLM provider when initial provider selection fails.
+
+### Engineering Decisions
+
+- Implemented SessionFailoverProvider using the existing BaseProvider interface.
+- Maintained independent gateways, metrics, retry policies and quotas for each provider.
+- Separated session-specific provider selection from shared gateway state.
+- Introduced session affinity after the first successful model response.
+- Restricted fallback to retryable failures and local token-budget exhaustion before provider pinning.
+- Deferred mid-session provider migration to avoid incompatible conversation metadata and unsafe repetition of tool operations.
+
+### Automated Testing
+
+Added 10 automated tests covering provider selection, fallback, permanent errors, session affinity, independent sessions, token-budget fallback and gateway retry exhaustion.
+
+All 70 automated tests passed.
+
+### Fault Injection Experiment
+
+Implemented a FaultyProvider that deliberately raises a retryable HTTP 503-classified error without making external API requests.
+
+The primary gateway exhausted three attempts with exponential backoff intervals of one and two seconds.
+
+The failover controller subsequently selected a real Gemini provider and pinned the session to it.
+
+Gemini successfully completed the existing three-step order-tracking workflow.
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Automated tests | 70/70 |
+| Simulated primary attempts | 3 |
+| Primary failures | 3 |
+| Primary retries | 2 |
+| Provider fallbacks | 1 |
+| Gemini successful attempts | 3/3 |
+| Gemini failures | 0 |
+| Gemini retries | 0 |
+| Gemini reported tokens | 689 |
+| Gemini provider latency | 4472.83 ms |
+| Gemini quota admission time | 2483.86 ms |
+| Independent verification | Passed |
+| Fault injection assertions | Passed |
+
+### Engineering Lessons
+
+- Retries and failover address different failure scenarios.
+- Provider-specific conversation metadata complicates mid-session migration.
+- Session affinity provides a conservative mechanism for preserving provider compatibility.
+- Fault injection allows deterministic testing of recovery mechanisms.
+- Provider abstraction enables simulated failures without modifying the core runtime.
+- Shared provider infrastructure must remain separate from individual session state.
+
+### Limitations
+
+The experiment simulated primary-provider failure rather than observing an actual provider outage.
+
+Fallback is supported only before the first successful model response.
+
+Circuit breakers, overall execution deadlines, mid-session migration and concurrent execution remain unimplemented.
+
+### Milestone
+
+Completed the synchronous LLM Gateway baseline for Harness100.
+
+### Next Phase
+
+Asynchronous concurrent agent execution with bounded resource utilization, task scheduling and backpressure.
