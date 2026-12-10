@@ -352,3 +352,61 @@ Multi-step tool calling, provider-specific metadata preservation and regression 
 ### Next Step
 
 Execute the existing multi-step order-tracking agent using Gemini without modifying the core runtime.
+
+## 2026-12-10 — Verified Multi-Provider Agent Execution
+
+### Objective
+
+Validate that Harness100 can execute the same multi-step agent workflow using different real LLM providers without modifying the core runtime.
+
+### Engineering Decision
+
+Extended the OpenAI-compatible provider adapter to preserve provider-specific assistant and tool-call metadata, including Gemini's thought signatures.
+
+The harness continues to operate on standardized responses while the provider adapter preserves the information required for subsequent API requests.
+
+### Experiment
+
+Executed the same order-tracking task using Groq GPT-OSS 20B and Gemini 3.5 Flash-Lite.
+
+Both providers used identical tools, task instructions, execution logic and deterministic result verification.
+
+### Results
+
+| Metric | Gemini | Groq |
+|---|---:|---:|
+| Agent steps | 3 | 3 |
+| Successful requests | 3 | 3 |
+| Failed requests | 0 | 0 |
+| Retries | 0 | 0 |
+| Input tokens | 634 | 743 |
+| Output tokens | 55 | 197 |
+| Total reported tokens | 689 | 940 |
+| Total provider latency | 1.83s | 22.08s |
+| Average latency | 610.30ms | 7360.11ms |
+| Verification | Passed | Passed |
+
+Gemini demonstrated approximately 12.06x lower total provider latency by ratio and 26.7% fewer reported tokens in these individual runs.
+
+### Regression Testing
+
+All 24 automated tests passed in 0.86 seconds.
+
+### Engineering Lessons
+
+- Provider abstraction allows the same agent runtime to operate with different LLM APIs.
+- Standardized responses must preserve necessary provider-specific metadata.
+- Models can exhibit substantially different latency and reported token consumption while completing identical tasks.
+- Independent verification provides a consistent correctness criterion across providers.
+
+### Limitations
+
+These results represent individual executions rather than a statistically controlled benchmark.
+
+Different tokenization and reasoning mechanisms limit direct token comparisons.
+
+Automatic provider switching within an active agent session, centralized rate limiting and concurrent execution remain unimplemented.
+
+### Next Step
+
+Add provider-specific regression tests, followed by centralized rate limiting and automatic provider fallback.
