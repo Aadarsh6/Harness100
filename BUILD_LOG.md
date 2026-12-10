@@ -764,3 +764,49 @@ Asynchronous multi-step execution, retries, quota enforcement, provider fallback
 ### Next Step
 
 Implement the native asynchronous Groq adapter, followed by the asynchronous rate limiter and gateway.
+
+
+## 2026-12-10 — Native Asynchronous Groq Integration
+
+### Objective
+
+Complete the asynchronous provider layer with support for both Groq and Gemini.
+
+### Implementation
+
+- Implemented AsyncGroqProvider using the native AsyncGroq SDK.
+- Preserved the synchronous provider's response format, error classification and token accounting.
+- Retained special retry classification for Groq's tool_use_failed error.
+- Reused existing standardized response data structures.
+- Added ten asynchronous provider regression tests.
+
+### Verified Results
+
+All 90 automated tests passed.
+
+| Metric | Async Gemini | Async Groq |
+|---|---:|---:|
+| Response latency | 1.55s | 1.45s |
+| Input tokens | 7 | 77 |
+| Output tokens | 34 | 106 |
+| Total reported tokens | 41 | 183 |
+| Live text generation | Passed | Passed |
+
+### Engineering Lessons
+
+- Behavioural parity is important during synchronous-to-asynchronous migration.
+- Provider abstractions allow execution mechanisms to change without changing response contracts.
+- Single-request measurements are insufficient for reliable model-performance comparisons.
+- Maintaining separate implementations introduces potential implementation drift.
+
+### Limitations
+
+Both providers have been verified for native asynchronous text generation and offline adapter tests.
+
+Actual asynchronous multi-step agent execution, concurrent throughput, shared quota management and failover remain pending.
+
+### Next Step
+
+Implement an asynchronous sliding window rate limiter with atomic quota reservations, reconciliation and non-blocking waiting.
+
+
