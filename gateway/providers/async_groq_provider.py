@@ -4,7 +4,7 @@ import math
 from groq import APIConnectionError, APIStatusError
 
 from gateway.base import (
-    BaseProvider,
+    AsyncBaseProvider,
     ModelResponse,
     ToolCall,
     TokenUsage
@@ -12,13 +12,13 @@ from gateway.base import (
 from gateway.errors import ProviderError
 
 
-class GroqProvider(BaseProvider):
+class AsyncGroqProvider(AsyncBaseProvider):
 
     def __init__(self, client, model):
         self.client = client
         self.model = model
 
-    def complete(self, messages, tools):
+    async def complete(self, messages, tools):
 
         options = {}
 
@@ -27,7 +27,7 @@ class GroqProvider(BaseProvider):
             options["tool_choice"] = "auto"
 
         try:
-            response = self.client.chat.completions.create(
+            response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 temperature=0.2,
