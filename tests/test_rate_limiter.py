@@ -7,7 +7,7 @@ from gateway.rate_limiter import (
     SlidingWindowRateLimiter
 )
 
-from gateway.base import ModelResponse
+from gateway.base import ModelResponse, TokenUsage
 from gateway.errors import ProviderError
 from gateway.gateway import LLMGateway
 from gateway.rate_limiter import estimate_request_tokens
@@ -50,6 +50,193 @@ def create_limiter(max_requests=2, window_seconds=10):
     )
 
     return limiter, clock
+
+
+# ======================================================
+# Token Limiter
+# ======================================================
+
+
+def create_token_limiter():
+
+    clock = FakeClock()
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=10,
+        max_tokens=100,
+        window_seconds=10,
+        clock=clock.monotonic,
+        sleep=clock.sleep
+    )
+
+    return limiter, clock
+
+
+def test_reconciliation_releases_tokens():
+
+    limiter, clock = create_token_limiter()
+
+    reservation = limiter.acquire(
+        estimated_tokens=80
+    )
+
+    assert limiter.tokens_in_window == 80
+
+    assert limiter.reconcile(
+        reservation,
+        actual_tokens=50
+    ) is True
+
+    assert limiter.tokens_in_window == 50
+
+    limiter.acquire(estimated_tokens=50)
+
+    assert limiter.tokens_in_window == 100
+    assert clock.sleeps == []
+
+
+def test_reconciliation_accounts_for_overage():
+
+    limiter, clock = create_token_limiter()
+
+    reservation = limiter.acquire(
+        estimated_tokens=80
+    )
+
+    limiter.reconcile(
+        reservation,
+        actual_tokens=120
+    )
+
+    assert limiter.tokens_in_window == 120
+
+    limiter.acquire(estimated_tokens=10)
+
+    assert clock.now == 10
+    assert clock.sleeps == [10]
+    assert limiter.tokens_in_window == 10
+
+
+def test_expired_reservation_reconciliation():
+
+    limiter, clock = create_token_limiter()
+
+    reservation = limiter.acquire(
+        estimated_tokens=80
+    )
+
+    clock.advance(10)
+
+    result = limiter.reconcile(
+        reservation,
+        actual_tokens=50
+    )
+
+    assert result is False
+    assert limiter.tokens_in_window == 0
+
+
+def test_duplicate_and_foreign_reconciliation():
+
+    limiter, clock = create_token_limiter()
+
+    other_limiter, _ = create_token_limiter()
+
+    reservation = limiter.acquire(
+        estimated_tokens=80
+    )
+
+    foreign = other_limiter.acquire(
+        estimated_tokens=80
+    )
+
+    assert limiter.reconcile(foreign, 50) is False
+
+    assert limiter.tokens_in_window == 80
+
+    assert limiter.reconcile(reservation, 50) is True
+
+    assert limiter.reconcile(reservation, 20) is False
+
+    assert limiter.tokens_in_window == 50
+
+
+@pytest.mark.parametrize(
+    "enabled, usage, expected",
+    [
+        (
+            True,
+            TokenUsage(30, 20, 50),
+            50
+        ),
+        (
+            False,
+            TokenUsage(30, 20, 50),
+            80
+        ),
+        (
+            True,
+            None,
+            80
+        )
+    ]
+)
+def test_gateway_reconciliation(
+    enabled,
+    usage,
+    expected
+):
+
+    limiter, clock = create_token_limiter()
+
+    provider = Mock()
+
+    provider.complete.return_value = ModelResponse(
+        content="Done",
+        finish_reason="stop",
+        tool_calls=[],
+        usage=usage
+    )
+
+    gateway = LLMGateway(
+        provider=provider,
+        rate_limiter=limiter,
+        token_estimator=lambda messages, tools: 80,
+        reconcile_usage=enabled
+    )
+
+    result = gateway.complete([], [])
+
+    assert result.content == "Done"
+
+    assert limiter.tokens_in_window == expected
+
+
+def test_failed_request_retains_reservation():
+
+    limiter, clock = create_token_limiter()
+
+    provider = Mock()
+
+    provider.complete.side_effect = ProviderError(
+        "connection_error",
+        retryable=True
+    )
+
+    gateway = LLMGateway(
+        provider=provider,
+        max_attempts=1,
+        rate_limiter=limiter,
+        token_estimator=lambda messages, tools: 80,
+        reconcile_usage=True
+    )
+
+    with pytest.raises(ProviderError):
+
+        gateway.complete([], [])
+
+    assert limiter.tokens_in_window == 80
+
 
 
 # ==========================================
