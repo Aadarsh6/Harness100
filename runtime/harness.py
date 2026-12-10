@@ -37,7 +37,11 @@ class Harness:
             })
 
         try:
-            result = self.registry.execute(name, arguments)
+
+            result = self.registry.execute(
+                name,
+                arguments
+            )
 
             return json.dumps(result)
 
@@ -79,6 +83,7 @@ class Harness:
             # 1. Request a response through the provider
 
             try:
+
                 response = self.provider.complete(
                     messages=messages,
                     tools=self.registry.get_schemas()
@@ -93,8 +98,15 @@ class Harness:
                     "error": error.code
                 }
 
-            print("[DEBUG] Finish reason:", response.finish_reason)
-            print("[DEBUG] Tool calls:", len(response.tool_calls))
+            print(
+                "[DEBUG] Finish reason:",
+                response.finish_reason
+            )
+
+            print(
+                "[DEBUG] Tool calls:",
+                len(response.tool_calls)
+            )
 
             # 2. Handle final responses
 
@@ -103,23 +115,29 @@ class Harness:
                 output = response.content
 
                 if response.finish_reason != "stop" or not output:
+
                     status = "incomplete"
 
                 elif verifier is None:
+
                     status = "finished"
 
                 else:
+
                     try:
+
                         if verifier(output):
                             status = "verified"
                         else:
                             status = "verification_failed"
 
                     except Exception as error:
+
                         print(
                             "[VERIFIER ERROR]",
                             type(error).__name__
                         )
+
                         status = "verification_error"
 
                 return {
@@ -128,7 +146,7 @@ class Harness:
                     "steps": step + 1
                 }
 
-            # 3. Store the assistant's tool request
+            # 3. Preserve the assistant's tool request
 
             messages.append(response.to_message())
 
@@ -137,6 +155,7 @@ class Harness:
             for tool_call in response.tool_calls:
 
                 name = tool_call.name
+
                 raw_arguments = tool_call.arguments
 
                 print("[LLM] Requested:", name)
