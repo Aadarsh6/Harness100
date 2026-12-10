@@ -106,8 +106,17 @@ class OpenAICompatibleProvider(BaseProvider):
             "content": message.content
         }
 
-        if message.tool_calls:
+        raw_message = message.model_dump(  #?model_dump() converts these objects into dictionaries.
+            exclude_none=True
+        )
 
+        if "extra_content" in raw_message:
+            assistant_message["extra_content"] = (
+                raw_message["extra_content"]
+            )
+
+        if message.tool_calls:
+        
             assistant_message["tool_calls"] = [
                 call.model_dump(exclude_none=True)
                 for call in message.tool_calls

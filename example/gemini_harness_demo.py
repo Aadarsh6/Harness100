@@ -1,0 +1,132 @@
+
+import os
+import json
+import httpx2
+from dotenv import load_dotenv
+
+
+from openai import OpenAI, DefaultHttpx2Client
+from gateway.providers.openai_provider import (
+    OpenAICompatibleProvider
+)
+from runtime.tools import ToolRegistry
+from runtime.harness import Harness
+from gateway.gateway import LLMGateway
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    base_url=(
+        "https://generativelanguage.googleapis.com/"
+        "v1beta/openai/"
+    ),
+    max_retries=0,
+    timeout=30.0,
+    http_client=DefaultHttpx2Client(
+        transport=httpx2.HTTPTransport(
+            local_address="0.0.0.0"
+        ),
+        timeout=httpx2.Timeout(
+            30.0,
+            connect=5.0
+        )
+    )
+)
+
+def get_order(order_id: str):
+    return {
+        "order_id": order_id,
+        "product": "Keyboard",
+        "tracking_id": "TR-582"
+    }
+
+
+def track_shipment(tracking_id: str):
+    return {
+        "tracking_id": tracking_id,
+        "status": "In transit",
+        "location": "Delhi"
+    }
+
+
+registry = ToolRegistry()
+
+registry.register(
+    function=get_order,
+    description="Get order details using an order ID",
+    parameters={
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string"}
+        },
+        "required": ["order_id"]
+    }
+)
+
+registry.register(
+    function=track_shipment,
+    description="Track a shipment using its tracking ID",
+    parameters={
+        "type": "object",
+        "properties": {
+            "tracking_id": {"type": "string"}
+        },
+        "required": ["tracking_id"]
+    }
+)
+
+
+provider = OpenAICompatibleProvider(
+    client=client,
+    model=os.getenv("GEMINI_MODEL")
+)
+
+gateway = LLMGateway(
+    provider=provider,
+    max_attempts=3
+)
+
+harness = Harness(
+    provider=gateway,
+    registry=registry,
+    max_steps=10
+)
+
+def verify_order(output):
+
+    expected = {
+        "product": "Keyboard",
+        "location": "Delhi"
+    }
+
+    try:
+        actual = json.loads(output)
+    except json.JSONDecodeError:
+        return False
+
+    return actual == expected
+
+
+result = harness.run(
+    task="Find the product and current shipment location of order 501.",
+    instructions=(
+        "You are an order tracking assistant. "
+        "Use available tools and do not invent information. "
+        "Return only a valid JSON object containing "
+        "the keys product and location. "
+        "Do not use Markdown or code fences."
+    ),
+    verifier=verify_order
+)
+
+print("\nFinal result:", result)
+
+print("\n--- Gateway Metrics ---")
+
+print(
+    json.dumps(
+        gateway.get_metrics(),
+        indent=4
+    )
+)
