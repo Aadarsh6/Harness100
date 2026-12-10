@@ -56,3 +56,14 @@ class BaseProvider(ABC):
     @abstractmethod
     def complete(self, messages, tools) -> ModelResponse:
         pass
+
+class AsyncBaseProvider(ABC):
+
+    @abstractmethod
+    async def complete(
+        self,
+        messages,
+        tools
+    ) -> ModelResponse:
+
+        raise NotImplementedError
