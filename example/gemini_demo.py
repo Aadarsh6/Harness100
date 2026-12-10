@@ -59,5 +59,5 @@ print("Finish reason:", response.finish_reason)
 print("Tool calls:", response.tool_calls)
 print("Usage:", response.usage)
 
-print("\n--- Gateway Metrics ---")
+print("\n----- Gateway Metrics -----")
 print(json.dumps(gateway.get_metrics(), indent=4))
