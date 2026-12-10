@@ -1,0 +1,267 @@
+# Harness100 — Engineering Build Log
+
+**Author:** Aadarsh Mishra  
+**Last updated:** 9 December 2026  
+**Status:** Phase 2 — LLM Gateway (in progress)
+
+This is a living engineering journal, not a release announcement. It records what I built, why I made each decision, what broke, how I investigated it, and what evidence supports the result. Planned features are kept separate from implemented and tested features.
+
+## 1. Project vision
+
+Harness100 is a general-purpose, provider-agnostic, fault-tolerant AI agent runtime. Instead of building another task-specific chatbot or agent, I want to build the infrastructure that controls how agents execute tools, consume model resources, manage state, and recover from failures.
+
+The MVP target is 100 concurrent logical agent sessions on a single host, with bounded workers and isolated Docker tool execution. This does not mean 100 simultaneously running containers or 100 simultaneous model requests. The design must respect available hardware and API quotas.
+
+The planned MVP includes a centralized LLM gateway, asynchronous scheduling, isolated tool execution, persistent checkpoints, worker recovery, a dashboard, and measurable load and failure-recovery tests. Adaptive model routing and evaluation are deferred until the core runtime is reliable.
+
+## 2. Development environment
+
+- Python 3.13.15, Windows, Git Bash, virtual environment (`.venv`).
+- Repository: `D:\Harness100`.
+- Initial live provider: Groq, `openai/gpt-oss-20b`.
+- Dependencies include Groq SDK, python-dotenv, jsonschema, pytest, and pytest-asyncio. The second-provider experiment uses the OpenAI SDK.
+- API credentials remain in `.env`, outside version control.
+- Examples are run from the repository root with `python -m example.<module>`.
+
+## 3. Phase 1 — Core agent harness
+
+### 3.1 Learning native tool calling
+
+I began with raw SDK calls rather than an agent framework. I learned how to describe Python functions using JSON Schema, inspect model-generated tool requests, deserialize arguments, execute registered functions, and return results using the corresponding `tool_call_id`.
+
+The first demonstration queried a mocked task database. A task with the status `Failed` was initially interpreted by the model as a failure of the tool itself. I replaced ambiguous string results with structured JSON that separates execution success from business-domain status. This made the tool result easier for the model to interpret correctly.
+
+Next, I chained two tools: retrieve a task and then retrieve its worker information. A bounded execution loop allowed the model to make multiple dependent tool calls while the runtime retained control over the maximum number of steps.
+
+### 3.2 Reusable registry and harness
+
+I separated the execution engine from the example application:
+
+- `runtime/tools.py`: registers functions, publishes tool schemas, and dispatches calls by name.
+- `runtime/harness.py`: creates per-run message history, requests model responses, executes tools, returns tool results, and terminates on a final response or step limit.
+
+I added structured handling for malformed JSON, non-object arguments, unknown tools, and exceptions raised by tool functions. I used `Draft202012Validator` from jsonschema to reject incorrect argument types, missing required fields, and extra arguments where forbidden by the schema before running a tool.
+
+**Why:** Python type hints do not enforce types at runtime. Model-generated arguments must be treated as untrusted input. Schema validation is useful but does not provide authorization or sandbox isolation.
+
+### 3.3 Completion is not correctness
+
+A live model occasionally generated malformed tool requests (including a tool name containing a channel marker, rejected with HTTP 400 `tool_use_failed`). Another response expressed a tool request as text rather than a native tool call. These cases illustrated that a stopped generation does not prove a successful task.
+
+I introduced an optional developer-supplied deterministic verifier. The harness distinguishes `finished`, `verified`, `verification_failed`, `verification_error`, `incomplete`, and `max_steps_reached`.
+
+The mock order-tracking demo uses two dependent tools:
+
+1. `get_order("501")` returns product `Keyboard` and tracking ID `TR-582`.
+2. `track_shipment("TR-582")` returns location `Delhi` and status `In transit`.
+3. The model returns a final JSON object; the verifier compares it against the expected mock result.
+
+Observed result: `{'status': 'verified', 'output': '{"product":"Keyboard","location":"Delhi"}', 'steps': 3}`.
+
+This proves correctness against a known fixture, not real shipment data or arbitrary agent tasks.
+
+### 3.4 Offline regression tests
+
+I used pytest, `unittest.mock.Mock`, and `SimpleNamespace` to simulate model responses without spending API tokens. Tests cover registration and execution, schema validation, final response handling, verification, multi-step execution, step limits, and sequential conversation isolation.
+
+Test discovery initially remained at 11 tests because the additional three were not present in the test file. Replacing the complete test file restored discovery of all 14 tests. I also configured `asyncio_default_fixture_loop_scope = function` in `pytest.ini` to resolve the pytest-asyncio warning.
+
+**Evidence:** 14 tests passed in 0.29 seconds. Phase 1 completed. Sequential conversation isolation is not proof of concurrent execution or tool sandbox isolation.
+
+## 4. Phase 2 — LLM Gateway
+
+### 4.1 Provider abstraction
+
+Initially the harness directly depended on Groq's SDK and response format. I introduced `BaseProvider.complete(messages, tools)`, `ToolCall`, `ModelResponse`, and a serializable `to_message()` method in `gateway/base.py`. `GroqProvider` handles API-specific communication and converts results into the common interface.
+
+**Why:** The core harness should not need to know which model vendor is used. A common interface also provides a foundation for checkpoint serialization and provider-independent gateway policies.
+
+**Regression:** Changing the `Harness` constructor from `client` and `model` to `provider` caused the error demo and all eight harness tests to fail with an unexpected `client` keyword. I migrated their initialization to the new interface and kept the mocked Groq client behind the real adapter.
+
+**Evidence:** Independent provider demo returned a standardized `ModelResponse`; live order tracking remained verified; all 14 tests passed again (0.26 seconds).
+
+### 4.2 Failure handling and retries
+
+I introduced `ProviderError` with `code`, `retryable`, and `retry_after`, and `LLMGateway`, which implements the same provider interface and wraps a provider.
+
+The Groq adapter classifies connection errors, HTTP 408, 429, 5xx, and the specific HTTP 400 `tool_use_failed` as retryable. Other HTTP 400 errors and authentication/permission errors are treated as permanent. The gateway owns the retry policy, while the adapter owns error classification.
+
+Default policy: three total attempts, exponential backoff of one and two seconds, respect numeric `Retry-After`, and stop if the required wait exceeds 30 seconds. The live demo disables SDK retries (`max_retries=0`) and uses a 20-second SDK timeout. Exhausted classified provider failures produce a structured `provider_error` result rather than escaping the harness.
+
+**Regression:** Adding provider-error handling caused seven harness tests to fail, while all five new gateway tests and six registry tests passed. Final model messages were appended repeatedly until `max_steps_reached`; the multi-step mock exhausted its responses (`StopIteration`); the context test compared two calls from the same run. The likely cause was incorrect indentation/control flow. I replaced the harness with a version that handles final responses outside the exception block and returns immediately when no tools are requested.
+
+**Evidence:** All 19 tests passed after the fix. The live order demo again verified its result in three steps. Error-handling examples continued to work.
+
+**Lesson:** Regression tests protect existing behavior during architectural changes. A passing new feature test does not guarantee the rest of the system still works.
+
+### 4.3 Observability
+
+I added optional `TokenUsage` to the standardized response, mapped Groq usage into it, and created `GatewayMetrics` for attempts, successful/failed attempts, retries, reported token counts, usage coverage, and latency.
+
+I used `time.perf_counter()` and a `finally` block to measure provider-attempt duration even when a provider raises an exception. Backoff waiting time is excluded. `get_metrics()` exposes a dictionary snapshot for a future dashboard.
+
+Live execution on 9 December 2026:
+
+| Metric | Observed value |
+| --- | ---: |
+| Provider attempts | 3 |
+| Successful attempts | 3 |
+| Failed attempts | 0 |
+| Retries | 0 |
+| Prompt tokens | 743 |
+| Completion tokens | 191 |
+| Total reported tokens | 934 |
+| Responses with usage | 3 |
+| Total provider-attempt latency | 22,692.81 ms |
+| Average provider-attempt latency | 7,564.27 ms |
+| Attempt success rate | 100% |
+| Final task status | verified |
+
+**Evidence:** 23 tests passed in 0.63 seconds, including token tracking, retry metrics, latency tracking, and structured provider failure handling.
+
+**Limitations:** These figures come from one live demo, not a benchmark. Failed requests may consume unreported tokens. Metrics are synchronous and in memory; attempt latency is not end-to-end task latency.
+
+### 4.4 Proving provider independence
+
+I added a deterministic `LocalTestProvider` implementing `BaseProvider` without the Groq API. It returns a known answer of `400`, passes through the real gateway and harness, and is independently verified. Gateway metrics are checked as well.
+
+**Evidence:** The new test passed, bringing the expected suite total to 24 passing tests. The exact latest pytest output was not supplied for this run.
+
+This establishes compatibility with an independent implementation of the interface, not yet interoperability with a second real LLM API.
+
+### 4.5 Second real provider — Gemini (in progress)
+
+I began integrating Google's Gemini API through the OpenAI-compatible Chat Completions endpoint. This approach allows the same SDK-based adapter to serve compatible endpoints where their capabilities and message formats permit. The destination is selected by `base_url`; using the OpenAI SDK does not mean the request is sent to OpenAI.
+
+The proposed extension to `ModelResponse` preserves an optional original assistant-message dictionary so provider-specific tool-call metadata (such as Gemini thought signatures) is not unnecessarily discarded. This needs a real multi-step tool-calling test before it can be considered validated. Cross-provider fallback may also require explicit handling of provider-specific message metadata.
+
+**Observed blocker — 9 December 2026:** Running `python -m example.gemini_demo` ended in `KeyboardInterrupt` while Python was attempting `socket.create_connection()` through the HTTP transport. No HTTP response or API error was shown. The exact cause of the connection delay remains unknown. This does not establish that the model name, credentials, or adapter is incorrect.
+
+**Diagnostic plan (not yet executed):**
+
+```bash
+curl -I --connect-timeout 10 --max-time 20 https://generativelanguage.googleapis.com
+nslookup generativelanguage.googleapis.com
+powershell.exe -NoProfile -Command "Test-NetConnection generativelanguage.googleapis.com -Port 443"
+```
+
+Temporarily use a 10-second SDK timeout and a single gateway attempt to isolate the failure. Investigate network/proxy/DNS issues based on the actual results. Restore normal retry settings once connectivity is established.
+
+**Status:** Gemini text response and multi-step tool calling are not yet verified. Do not claim multi-provider live support or automatic fallback at this stage.
+
+## 5. Current architecture
+
+```mermaid
+flowchart TD
+    A[Task and developer instructions] --> H[Harness]
+    H --> G[LLM Gateway]
+    G --> P[Provider interface]
+    P --> GR[Groq adapter: live verified]
+    P -.-> GE[OpenAI-compatible adapter: testing]
+    H --> T[Tool registry and schema validation]
+    T --> F[Local Python functions]
+    H --> V[Optional result verifier]
+    G --> M[In-memory metrics]
+```
+
+Current tool execution happens in the Python process. Docker isolation, persistent checkpoints, asynchronous workers, and crash recovery have not been implemented yet.
+
+## 6. Roadmap and next actions
+
+| Phase | Status |
+| --- | --- |
+| 1. Core agent harness | Complete |
+| 2. LLM gateway | In progress |
+| 3. Async concurrent execution | Planned |
+| 4. Docker tool sandbox pool | Planned |
+| 5. Persistent checkpoints | Planned |
+| 6. Worker recovery and self-healing | Planned |
+| 7. API and dashboard | Planned |
+| 8. 100-session benchmark and chaos testing | Planned |
+
+Next: diagnose Gemini connectivity, verify a live text request and dependent tool calls, run regression tests, add provider-specific error classification tests, and implement centralized rate limiting and fallback. Then move toward asynchronous execution. No 100-session performance claims until measured.
+
+## 7. Interview revision notes
+
+- Why a harness? The model proposes actions; the runtime controls tool execution, validation, execution budgets, and final status.
+- Why a provider interface? It separates API-specific behavior from reusable execution and gateway policies.
+- Why deterministic verification? A model finishing its response does not prove task correctness.
+- Why disable SDK retries? A single gateway should own retry limits and avoid multiplying retries across layers.
+- Why test offline? Predictable simulated responses make regressions reproducible without API costs.
+- Why separate attempt latency from backoff? They measure different contributors to total task latency.
+- Why Docker later? Schema validation does not isolate filesystem, network, or process access. Bounded isolated tool execution is a separate layer.
+
+## 8. References
+
+- [Groq tool calling](https://console.groq.com/docs/tool-use)
+- [Groq Python SDK](https://github.com/groq/groq-python)
+- [JSON Schema validation in Python](https://python-jsonschema.readthedocs.io/)
+- [Python unittest.mock](https://docs.python.org/3/library/unittest.mock.html)
+- [Python time.perf_counter](https://docs.python.org/3/library/time.html#time.perf_counter)
+- [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai)
+- [Gemini thought signatures](https://ai.google.dev/gemini-api/docs/thought-signatures)
+- [Microsoft Test-NetConnection](https://learn.microsoft.com/powershell/module/nettcpip/test-netconnection)
+
+---
+
+## Journal maintenance convention
+
+For each meaningful milestone, append a dated entry with:
+
+- **Goal:** What problem am I trying to solve?
+- **Decision:** What did I implement, and why?
+- **Problem / investigation:** What broke, what evidence did I inspect, and what did I learn?
+- **Fix:** What changed? Mark hypotheses separately from confirmed causes.
+- **Evidence:** Actual commands, test counts, measured results, commit hashes or demo links where available.
+- **Limitations and next step:** What remains unverified or unimplemented?
+
+
+
+## 2026-12-09 — Second Provider Integration: Connectivity Investigation
+
+### Problem
+
+The first live Gemini request through the OpenAI-compatible
+provider stalled for over a minute.
+
+The execution was manually interrupted using Ctrl+C.
+
+The traceback ended inside socket.create_connection(),
+through the HTTPX2 and HTTPCore2 networking libraries.
+
+### Investigation
+
+Tested Google's API server independently using curl:
+
+    curl -I --connect-timeout 10 --max-time 20 https://generativelanguage.googleapis.com
+
+Result: HTTP/1.1 404 Not Found.
+
+This confirmed HTTPS connectivity from Git Bash, but did
+not validate API authentication or model availability.
+
+### Engineering approach
+
+Instead of modifying the agent runtime or reinstalling
+dependencies immediately, isolate the failing network layer.
+
+Compare:
+- curl connectivity
+- HTTPX2 connectivity
+- HTTPX connectivity
+- OpenAI SDK behaviour
+
+### Current status
+
+- Existing 24 automated tests passed before this integration.
+- Second provider adapter implemented.
+- Gemini live execution remains unverified.
+- Root cause of the connection stall is not yet confirmed.
+
+### Lesson
+
+A working architecture does not guarantee that every external
+dependency will work correctly.
+
+Isolate networking, transport, SDK and application layers
+before attempting to fix an integration failure.
