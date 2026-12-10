@@ -12,7 +12,7 @@ from gateway.providers.openai_provider import (
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
 from gateway.gateway import LLMGateway
-from gateway.rate_limiter import SlidingWindowRateLimiter
+from gateway.rate_limiter import SlidingWindowRateLimiter, estimate_request_tokens
 
 load_dotenv()
 
@@ -91,7 +91,9 @@ limiter = SlidingWindowRateLimiter(
 gateway = LLMGateway(
     provider=provider,
     max_attempts=3,
-    rate_limiter=limiter
+    rate_limiter=limiter,
+    token_estimator=estimate_request_tokens,
+    reconcile_usage=True
 )
 
 harness = Harness(
@@ -128,6 +130,16 @@ result = harness.run(
 )
 
 print("\nFinal result:", result)
+
+print(
+    "\nTokens accounted in local window:",
+    limiter.tokens_in_window
+)
+
+print(
+    "Active token reservations:",
+    list(limiter.token_costs)
+)
 
 print("\n--- Gateway Metrics ---")
 
