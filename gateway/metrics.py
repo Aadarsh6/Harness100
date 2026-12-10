@@ -17,6 +17,7 @@ class GatewayMetrics:
     responses_with_usage: int = 0
 
     total_latency_ms: float = 0.0
+    rate_limit_wait_ms: float = 0.0
 
     def snapshot(self):
 
