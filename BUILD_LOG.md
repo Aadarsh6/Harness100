@@ -446,3 +446,54 @@ Provider-specific metadata must survive message serialization to support continu
 ### Next Step
 
 Implement proactive centralized request rate limiting using the sliding window log algorithm, followed by token-budget management and automatic provider fallback.
+
+
+
+## 2026-12-10 — Sliding Window Request Rate Limiting
+
+### Objective
+
+Prevent agent sessions from overwhelming shared LLM provider quotas.
+
+### Engineering Decision
+
+Evaluated three rate-limiting algorithms:
+
+- Fixed window
+- Sliding window
+- Token bucket
+
+Selected the sliding window log algorithm for its precise rolling-window enforcement and suitability for relatively small API quotas.
+
+### Implementation
+
+Implemented a reusable request rate limiter using:
+
+- Python deque for efficient timestamp removal.
+- Monotonic clock for reliable elapsed-time measurement.
+- Threading lock to protect quota reservations against race conditions.
+- Dependency injection for deterministic time-based testing.
+- Lock-free waiting outside the critical section.
+
+Integrated the limiter into the gateway so every provider attempt, including retries, must acquire a request slot.
+
+### Verified Results
+
+- All 46 automated tests passed.
+- Six new tests cover rate-limiter behaviour and gateway integration.
+- Gemini successfully completed the existing three-step agent workflow.
+- All three provider attempts succeeded.
+- Zero failures and retries.
+- 689 reported tokens.
+- Total provider latency: 1613.39 ms.
+- Independent verification passed.
+
+### Limitations
+
+Provider latency excludes rate-limiter waiting time. The live waiting duration is not yet observable.
+
+The limiter is synchronous, in-memory and process-local. FIFO fairness, concurrent stress testing and distributed coordination remain pending.
+
+### Next Step
+
+Introduce rate-limiter waiting metrics and estimated token-budget enforcement alongside request limits.
