@@ -265,3 +265,90 @@ dependency will work correctly.
 
 Isolate networking, transport, SDK and application layers
 before attempting to fix an integration failure.
+
+
+
+## 2026-12-10 — Gemini Integration and Network-Level Debugging
+
+### Objective
+
+Integrate a second real LLM provider to validate Harness100's provider-independent architecture.
+
+Google Gemini was selected through its OpenAI-compatible API endpoint.
+
+### Problem
+
+The initial Gemini SDK request stalled for more than a minute.
+
+The traceback showed that execution was blocked inside Python's `socket.create_connection()` through HTTPX2 and HTTPCore2.
+
+Initially suspected causes included API availability, free-tier restrictions, authentication, SDK compatibility and network connectivity.
+
+### Investigation
+
+Isolated the system layer by layer:
+
+1. Tested Google's HTTPS endpoint using curl.
+2. Tested HTTPX and HTTPX2 independently.
+3. Verified the native Gemini generation endpoint.
+4. Verified the OpenAI-compatible endpoint directly.
+5. Added HTTP request tracing to identify the slow networking stage.
+6. Tested IPv4 and IPv6 connectivity independently.
+7. Tested every resolved IP address using Python sockets.
+
+### Findings
+
+- Native Gemini API returned HTTP 200 but took 121.53 seconds.
+- OpenAI-compatible API returned HTTP 200 in 41.21 seconds.
+- TCP connection establishment consumed 40.09 seconds.
+- TLS establishment took approximately 40 milliseconds.
+- DNS resolution took approximately 60 milliseconds.
+- All eight resolved IPv6 addresses timed out.
+- All eight resolved IPv4 addresses connected successfully within 7–26 milliseconds.
+
+The evidence strongly indicated that sequential IPv6 connection failures were responsible for the excessive connection latency.
+
+### Solution
+
+Configured the Gemini SDK client with a custom HTTPX2 transport using `local_address="0.0.0.0"` to establish IPv4 connections.
+
+The workaround was scoped to the Gemini client rather than modifying global operating system networking settings.
+
+No changes were required to the core harness, gateway or tool registry to resolve the connection issue.
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Previous compatibility endpoint request | 41.21 seconds |
+| Provider latency after workaround | 1.06 seconds |
+| Observed latency reduction | 97.4% |
+| Observed speedup | 38.9x |
+| Successful provider attempts | 1/1 |
+| Failed attempts | 0 |
+| Retries | 0 |
+| Reported input tokens | 7 |
+| Reported output tokens | 34 |
+| Total reported tokens | 41 |
+
+The latency comparison represents individual requests with different prompts and client configurations, not a controlled performance benchmark.
+
+### Engineering Lessons
+
+- API availability does not guarantee reliable network connectivity.
+- HTTP operation timeouts are not necessarily overall execution deadlines.
+- Network tracing helps distinguish connection latency from server response latency.
+- Provider abstraction allows networking configuration to change independently of agent execution logic.
+- A scoped workaround is preferable to unnecessary system-wide changes.
+
+### Current Status and Limitations
+
+Gemini text generation through the OpenAI SDK, provider adapter and Harness100 gateway is verified.
+
+The underlying cause of the network's IPv6 reachability failure remains unknown. The client-level workaround avoids the affected connection path.
+
+Multi-step tool calling, provider-specific metadata preservation and regression testing following the new provider integration remain pending.
+
+### Next Step
+
+Execute the existing multi-step order-tracking agent using Gemini without modifying the core runtime.
