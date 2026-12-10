@@ -12,6 +12,7 @@ from gateway.providers.openai_provider import (
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
 from gateway.gateway import LLMGateway
+from gateway.rate_limiter import SlidingWindowRateLimiter
 
 load_dotenv()
 
@@ -82,9 +83,15 @@ provider = OpenAICompatibleProvider(
     model=os.getenv("GEMINI_MODEL")
 )
 
+limiter = SlidingWindowRateLimiter(
+    max_requests=2,
+    window_seconds=5
+)
+
 gateway = LLMGateway(
     provider=provider,
-    max_attempts=3
+    max_attempts=3,
+    rate_limiter=limiter
 )
 
 harness = Harness(
