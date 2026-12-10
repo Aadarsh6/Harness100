@@ -8,7 +8,7 @@ from gateway.metrics import GatewayMetrics
 
 class LLMGateway(BaseProvider):
 
-    def __init__(self, provider, max_attempts=3, rate_limiter=None):
+    def __init__(self, provider, max_attempts=3, rate_limiter=None, token_estimator=None):
 
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
@@ -16,7 +16,7 @@ class LLMGateway(BaseProvider):
         self.provider = provider
         self.max_attempts = max_attempts
         self.rate_limiter = rate_limiter
-
+        self.token_estimator = token_estimator
         self.metrics = GatewayMetrics()
 
     def complete(self, messages, tools):
@@ -24,7 +24,31 @@ class LLMGateway(BaseProvider):
         for attempt in range(self.max_attempts):
 
             if self.rate_limiter is not None:
+
+                wait_start = time.perf_counter()
+
+        try:
+        
+            if self.token_estimator is None:
+            
                 self.rate_limiter.acquire()
+    
+            else:
+            
+                estimated_tokens = self.token_estimator(
+                    messages,
+                    tools
+                )
+    
+                self.rate_limiter.acquire(
+                    estimated_tokens=estimated_tokens
+                )
+    
+        finally:
+        
+            self.metrics.rate_limit_wait_ms += (
+                time.perf_counter() - wait_start
+            ) * 1000
 
             self.metrics.total_attempts += 1
 
