@@ -10,6 +10,7 @@ from gateway.rate_limiter import (
 from gateway.base import ModelResponse
 from gateway.errors import ProviderError
 from gateway.gateway import LLMGateway
+from gateway.rate_limiter import estimate_request_tokens
 
 
 # ==========================================
@@ -125,6 +126,159 @@ def test_invalid_limit():
         SlidingWindowRateLimiter(
             max_requests=0
         )
+
+
+def test_token_budget_wait():
+
+    clock = FakeClock()
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=10,
+        max_tokens=100,
+        window_seconds=10,
+        clock=clock.monotonic,
+        sleep=clock.sleep
+    )
+
+    limiter.acquire(estimated_tokens=60)
+    limiter.acquire(estimated_tokens=40)
+
+    assert clock.now == 0
+    assert limiter.tokens_in_window == 100
+
+    limiter.acquire(estimated_tokens=30)
+
+    assert clock.now == 10
+    assert clock.sleeps == [10]
+    assert limiter.tokens_in_window == 30
+
+
+def test_both_quotas_enforced():
+
+    clock = FakeClock()
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=2,
+        max_tokens=1000,
+        window_seconds=10,
+        clock=clock.monotonic,
+        sleep=clock.sleep
+    )
+
+    limiter.acquire(estimated_tokens=10)
+    limiter.acquire(estimated_tokens=10)
+
+    limiter.acquire(estimated_tokens=10)
+
+    # Request quota exhausted despite
+    # sufficient token capacity.
+
+    assert clock.now == 10
+    assert limiter.tokens_in_window == 10
+
+
+def test_oversized_token_request():
+
+    clock = FakeClock()
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=10,
+        max_tokens=100,
+        clock=clock.monotonic,
+        sleep=clock.sleep
+    )
+
+    with pytest.raises(ProviderError) as caught:
+
+        limiter.acquire(estimated_tokens=101)
+
+    assert caught.value.code == "token_budget_exceeded"
+    assert caught.value.retryable is False
+
+    assert clock.sleeps == []
+    assert len(limiter.timestamps) == 0
+
+
+def test_missing_token_estimate():
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=10,
+        max_tokens=100
+    )
+
+    with pytest.raises(ValueError):
+
+        limiter.acquire()
+
+
+def test_token_estimation():
+
+    short_message = [
+        {"role": "user", "content": "Hello"}
+    ]
+
+    long_message = [
+        {"role": "user", "content": "Hello " * 100}
+    ]
+
+    short_cost = estimate_request_tokens(
+        short_message, []
+    )
+
+    long_cost = estimate_request_tokens(
+        long_message, []
+    )
+
+    assert short_cost > 512
+    assert long_cost > short_cost
+
+
+def test_gateway_token_budget_and_wait_metrics():
+
+    clock = FakeClock()
+
+    limiter = SlidingWindowRateLimiter(
+        max_requests=10,
+        max_tokens=100,
+        window_seconds=10,
+        clock=clock.monotonic,
+        sleep=clock.sleep
+    )
+
+    provider = Mock()
+
+    provider.complete.return_value = ModelResponse(
+        content="Done",
+        finish_reason="stop",
+        tool_calls=[]
+    )
+
+    gateway = LLMGateway(
+        provider=provider,
+        rate_limiter=limiter,
+        token_estimator=lambda messages, tools: 60
+    )
+
+    with patch(
+        "gateway.gateway.time.perf_counter",
+        side_effect=clock.monotonic
+    ):
+
+        gateway.complete([], [])
+        gateway.complete([], [])
+
+    metrics = gateway.get_metrics()
+
+    assert provider.complete.call_count == 2
+
+    assert clock.now == 10
+
+    assert metrics["rate_limit_wait_ms"] == 10000
+
+    assert metrics["total_latency_ms"] == 0
+
+    assert metrics["successful_attempts"] == 2
+
 
 
 # ==========================================
