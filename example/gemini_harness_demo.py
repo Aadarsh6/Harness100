@@ -12,7 +12,10 @@ from gateway.providers.openai_provider import (
 from runtime.tools import ToolRegistry
 from runtime.harness import Harness
 from gateway.gateway import LLMGateway
-from gateway.rate_limiter import SlidingWindowRateLimiter, estimate_request_tokens
+from gateway.rate_limiter import (
+    SlidingWindowRateLimiter, 
+    estimate_request_tokens
+    )
 
 load_dotenv()
 
@@ -85,6 +88,7 @@ provider = OpenAICompatibleProvider(
 
 limiter = SlidingWindowRateLimiter(
     max_requests=2,
+    max_tokens=6000,
     window_seconds=5
 )
 
@@ -95,6 +99,14 @@ gateway = LLMGateway(
     token_estimator=estimate_request_tokens,
     reconcile_usage=True
 )
+
+print("\n--- Gateway Configuration ---")
+
+print("Max requests:", limiter.max_requests)
+print("Max tokens:", limiter.max_tokens)
+print("Window seconds:", limiter.window_seconds)
+print("Reconciliation:", gateway.reconcile_usage)
+print("Shared limiter:", gateway.rate_limiter is limiter)
 
 harness = Harness(
     provider=gateway,
