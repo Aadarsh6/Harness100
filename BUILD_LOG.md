@@ -410,3 +410,39 @@ Automatic provider switching within an active agent session, centralized rate li
 ### Next Step
 
 Add provider-specific regression tests, followed by centralized rate limiting and automatic provider fallback.
+
+
+## 2026-12-10 — Provider Adapter Regression Testing
+
+### Objective
+
+Strengthen confidence in multi-provider execution before introducing centralized rate limiting and fallback.
+
+### Implementation
+
+Added parameterized automated tests for both Groq and OpenAI-compatible provider adapters.
+
+Test coverage includes:
+
+- Retryable and permanent HTTP error classification.
+- Connection failures.
+- HTTP 429 retry-after handling.
+- Groq-specific malformed tool-call errors.
+- Gemini assistant-level and tool-call-level metadata preservation.
+- JSON serialization of provider-specific messages.
+
+### Results
+
+All 40 automated tests passed, including 16 newly added provider adapter tests.
+
+The tests run offline without consuming LLM API quota.
+
+### Engineering Lessons
+
+Testing gateway retry policies independently is insufficient unless provider adapters also correctly classify underlying SDK failures.
+
+Provider-specific metadata must survive message serialization to support continued agent execution and future persistent checkpoints.
+
+### Next Step
+
+Implement proactive centralized request rate limiting using the sliding window log algorithm, followed by token-budget management and automatic provider fallback.
