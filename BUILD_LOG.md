@@ -497,3 +497,65 @@ The limiter is synchronous, in-memory and process-local. FIFO fairness, concurre
 ### Next Step
 
 Introduce rate-limiter waiting metrics and estimated token-budget enforcement alongside request limits.
+
+## 2026-12-10 — Combined Quota Enforcement and Admission Observability
+
+### Objective
+
+Extend the request rate limiter to account for estimated LLM token consumption and expose quota-related waiting time.
+
+### Engineering Decisions
+
+- Used a single sliding window to enforce request and estimated token quotas together.
+- Protected both resource reservations within one critical section to ensure atomic admission.
+- Maintained a running token total for efficient quota checks.
+- Introduced a configurable token estimator using dependency injection.
+- Separated provider execution latency from rate-limiter admission time.
+
+### Problem Encountered
+
+The initial implementation introduced a regression in the gateway's retry mechanism.
+
+Eleven of twelve rate-limiter tests passed, but the retry acquisition test failed because a retryable provider exception escaped without another attempt.
+
+### Solution
+
+Restored the gateway's execution control flow, ensuring that every retry acquires quota again and that exceptions are propagated only when the retry policy requires it.
+
+### Verified Results
+
+All 52 automated tests passed.
+
+The live Gemini agent successfully completed its three-step order-tracking workflow.
+
+| Metric | Result |
+|---|---:|
+| Successful provider attempts | 3/3 |
+| Failed attempts | 0 |
+| Retries | 0 |
+| Reported tokens | 689 |
+| Provider execution latency | 1653.06 ms |
+| Rate-limit admission time | 3813.32 ms |
+| Combined measured time | 5466.38 ms |
+| Independent verification | Passed |
+
+### Engineering Lessons
+
+- Request quotas alone cannot control workloads with varying token consumption.
+- Multiple resource reservations should be acquired atomically.
+- Separating admission time from provider latency makes performance bottlenecks easier to identify.
+- Regression tests protect existing functionality during architectural changes.
+
+### Limitations
+
+Token consumption is estimated before execution using UTF-8 payload size and an output allowance.
+
+The output allowance is not an enforced generation limit. Estimates do not necessarily match provider-specific quota accounting.
+
+Admission metrics include estimation overhead and do not distinguish request-quota waiting from token-quota waiting.
+
+The limiter remains synchronous and process-local.
+
+### Next Step
+
+Implement optional token reservation reconciliation using actual reported consumption, followed by safe automatic provider fallback.
