@@ -3,6 +3,7 @@ from gateway.base import BaseProvider
 from gateway.errors import ProviderError
 
 
+
 class SessionFailoverProvider(BaseProvider):
 
     def __init__(self, providers):
