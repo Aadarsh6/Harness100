@@ -559,3 +559,31 @@ The limiter remains synchronous and process-local.
 ### Next Step
 
 Implement optional token reservation reconciliation using actual reported consumption, followed by safe automatic provider fallback.
+
+## 2026-12-10 — Token Reservation Reconciliation
+
+### Objective
+
+Improve local token-budget utilization by reconciling estimated reservations with actual provider-reported consumption.
+
+### Implementation
+
+- Replaced parallel timestamp and token-cost queues with individual Reservation objects.
+- Used object identity to distinguish otherwise identical reservations.
+- Implemented atomic reconciliation under a threading lock.
+- Prevented duplicate, foreign and expired reservation reconciliation.
+- Accounted for token consumption exceeding initial estimates.
+- Retained estimated reservations when requests fail or usage information is unavailable.
+- Made actual-usage reconciliation optional.
+
+### Problem Encountered
+
+The initial live demonstration reported zero accounted tokens despite successful provider requests consuming 689 tokens.
+
+The issue was resolved by explicitly configuring the token budget, token estimator and reconciliation settings on the shared rate limiter.
+
+### Verified Results
+
+All 60 automated tests passed.
+
+The corrected
