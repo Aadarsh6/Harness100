@@ -13,12 +13,22 @@ class LLMGateway(BaseProvider):
         provider,
         max_attempts=3,
         rate_limiter=None,
-        token_estimator=None
+        token_estimator=None,
+        reconcile_usage=False
     ):
 
         if max_attempts < 1:
             raise ValueError(
                 "max_attempts must be at least 1"
+            )
+
+        if reconcile_usage and (
+            rate_limiter is None
+            or token_estimator is None
+        ):
+            raise ValueError(
+                "Reconciliation requires a limiter "
+                "and token estimator"
             )
 
         self.provider = provider
@@ -27,13 +37,17 @@ class LLMGateway(BaseProvider):
         self.rate_limiter = rate_limiter
         self.token_estimator = token_estimator
 
+        self.reconcile_usage = reconcile_usage
+
         self.metrics = GatewayMetrics()
 
     def complete(self, messages, tools):
 
         for attempt in range(self.max_attempts):
 
-            # 1. Acquire request and token quota
+            reservation = None
+
+            # 1. Reserve quota
 
             if self.rate_limiter is not None:
 
@@ -43,7 +57,9 @@ class LLMGateway(BaseProvider):
 
                     if self.token_estimator is None:
 
-                        self.rate_limiter.acquire()
+                        reservation = (
+                            self.rate_limiter.acquire()
+                        )
 
                     else:
 
@@ -54,8 +70,10 @@ class LLMGateway(BaseProvider):
                             )
                         )
 
-                        self.rate_limiter.acquire(
-                            estimated_tokens=estimated_tokens
+                        reservation = (
+                            self.rate_limiter.acquire(
+                                estimated_tokens=estimated_tokens
+                            )
                         )
 
                 finally:
@@ -64,7 +82,7 @@ class LLMGateway(BaseProvider):
                         time.perf_counter() - wait_start
                     ) * 1000
 
-            # 2. Record the provider attempt
+            # 2. Record attempt
 
             self.metrics.total_attempts += 1
 
@@ -73,7 +91,7 @@ class LLMGateway(BaseProvider):
 
             start = time.perf_counter()
 
-            # 3. Execute the provider request
+            # 3. Execute provider request
 
             try:
 
@@ -81,8 +99,6 @@ class LLMGateway(BaseProvider):
                     messages=messages,
                     tools=tools
                 )
-
-            # 4. Handle classified provider errors
 
             except ProviderError as error:
 
@@ -109,15 +125,11 @@ class LLMGateway(BaseProvider):
                 if delay > 30:
                     raise
 
-            # 5. Handle unexpected errors
-
             except Exception:
 
                 self.metrics.failed_attempts += 1
 
                 raise
-
-            # 6. Record successful responses
 
             else:
 
@@ -139,9 +151,20 @@ class LLMGateway(BaseProvider):
                         response.usage.total_tokens
                     )
 
-                return response
+                # 4. Optionally reconcile token usage
 
-            # 7. Measure provider latency
+                if (
+                    self.reconcile_usage
+                    and reservation is not None
+                    and response.usage is not None
+                ):
+
+                    self.rate_limiter.reconcile(
+                        reservation,
+                        response.usage.total_tokens
+                    )
+
+                return response
 
             finally:
 
@@ -149,11 +172,9 @@ class LLMGateway(BaseProvider):
                     time.perf_counter() - start
                 ) * 1000
 
-                self.metrics.total_latency_ms += (
-                    elapsed_ms
-                )
+                self.metrics.total_latency_ms += elapsed_ms
 
-            # 8. Wait before the next retry
+            # 5. Backoff before another attempt
 
             print(
                 f"[GATEWAY] Retrying in {delay}s "
