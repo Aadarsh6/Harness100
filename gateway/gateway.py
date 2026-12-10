@@ -8,13 +8,14 @@ from gateway.metrics import GatewayMetrics
 
 class LLMGateway(BaseProvider):
 
-    def __init__(self, provider, max_attempts=3):
+    def __init__(self, provider, max_attempts=3, rate_limiter=None):
 
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
 
         self.provider = provider
         self.max_attempts = max_attempts
+        self.rate_limiter = rate_limiter
 
         self.metrics = GatewayMetrics()
 
@@ -22,14 +23,16 @@ class LLMGateway(BaseProvider):
 
         for attempt in range(self.max_attempts):
 
+            if self.rate_limiter is not None:
+                self.rate_limiter.acquire()
+
             self.metrics.total_attempts += 1
 
             if attempt > 0:
                 self.metrics.retries += 1
 
             start = time.perf_counter()
-                    #?time.perf_counter()
-                    #? It is a high-resolution clock designed for measuring elapsed time.
+                    #?time.perf_counter() It is a high-resolution clock designed for measuring elapsed time.
 
             try:
 
