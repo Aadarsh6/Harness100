@@ -662,3 +662,50 @@ Completed the synchronous LLM Gateway baseline for Harness100.
 ### Next Phase
 
 Asynchronous concurrent agent execution with bounded resource utilization, task scheduling and backpressure.
+
+
+## 2026-12-10 — Phase 3: Asynchronous Concurrency Experiment
+
+### Objective
+
+Understand asynchronous execution and bounded concurrency before refactoring the existing agent runtime.
+
+### Experiment
+
+Implemented an independent asyncio demonstration comparing three execution models using five simulated one-second I/O operations.
+
+### Results
+
+| Execution Model | Time | Speedup |
+|---|---:|---:|
+| Sequential | 5.07s | 1x |
+| Concurrent | 1.02s | 4.99x |
+| Bounded concurrent | 3.04s | 1.67x |
+
+All tasks completed successfully and all result assertions passed.
+
+### Engineering Concepts
+
+- Blocking and non-blocking I/O
+- Concurrency versus parallelism
+- Coroutines and event loops
+- Cooperative scheduling
+- Async/await
+- Semaphore-based resource limits
+- Concurrent task aggregation using asyncio.gather
+
+### Engineering Decision
+
+Use asynchronous execution for network-bound operations while applying bounded concurrency to protect shared resources.
+
+Preserve the existing synchronous runtime during the initial migration to avoid breaking previously verified functionality.
+
+### Limitations
+
+The experiment used simulated I/O rather than real API requests. Results do not represent actual agent-runtime throughput.
+
+No changes were made to the existing core runtime.
+
+### Next Step
+
+Introduce an asynchronous provider interface and implement native asynchronous LLM API communication.
