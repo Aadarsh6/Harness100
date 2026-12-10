@@ -709,3 +709,58 @@ No changes were made to the existing core runtime.
 ### Next Step
 
 Introduce an asynchronous provider interface and implement native asynchronous LLM API communication.
+
+## 2026-12-10 — Native Asynchronous Gemini Integration
+
+### Objective
+
+Introduce native asynchronous LLM communication while preserving the existing synchronous runtime.
+
+### Implementation
+
+- Introduced an independent AsyncBaseProvider interface.
+- Reused existing ModelResponse, ToolCall and TokenUsage data structures.
+- Implemented AsyncOpenAICompatibleProvider using AsyncOpenAI.
+- Preserved provider-specific assistant and tool-call metadata.
+- Retained standardized error classification.
+- Introduced exception chaining to preserve underlying SDK errors.
+- Configured asynchronous HTTPX2 transport with the existing IPv4 workaround.
+- Used asynchronous context management for HTTP client lifecycle management.
+
+### Problems Encountered
+
+During migration, missing module and interface definitions caused import errors. These were resolved by restoring the required files and asynchronous base interface.
+
+The first live asynchronous Gemini request returned HTTP 503. The adapter correctly classified the failure as a retryable ProviderError.
+
+A subsequent request succeeded without code changes.
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Automated tests | 80/80 |
+| Successful async response | Yes |
+| Response time | 1.55s |
+| Input tokens | 7 |
+| Output tokens | 34 |
+| Total reported tokens | 41 |
+
+### Engineering Lessons
+
+- Declaring a function asynchronous does not automatically make blocking operations non-blocking.
+- Native asynchronous SDKs allow cooperative network I/O.
+- Incremental migration protects previously verified functionality.
+- Exception chaining preserves debugging information across abstraction layers.
+- External service failures can occur despite correct client-side implementations.
+- Asynchronous context management helps prevent resource leaks.
+
+### Limitations
+
+The experiment verified a single native asynchronous text request.
+
+Asynchronous multi-step execution, retries, quota enforcement, provider fallback and concurrent agent throughput remain unverified.
+
+### Next Step
+
+Implement the native asynchronous Groq adapter, followed by the asynchronous rate limiter and gateway.
