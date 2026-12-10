@@ -1,9 +1,10 @@
 
 import os
 import json
+import httpx2
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, DefaultHttpx2Client
 
 from gateway.providers.openai_provider import (
     OpenAICompatibleProvider
@@ -21,7 +22,16 @@ client = OpenAI(
         "v1beta/openai/"
     ),
     max_retries=0,
-    timeout=30.0
+    timeout=30.0,
+    http_client=DefaultHttpx2Client(
+        transport=httpx2.HTTPTransport(
+            local_address="0.0.0.0"
+        ),
+        timeout=httpx2.Timeout(
+            30.0,
+            connect=5.0
+        )
+    )
 )
 
 provider = OpenAICompatibleProvider(
