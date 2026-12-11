@@ -810,3 +810,16 @@ Actual asynchronous multi-step agent execution, concurrent throughput, shared qu
 Implement an asynchronous sliding window rate limiter with atomic quota reservations, reconciliation and non-blocking waiting.
 
 
+## 2026-12-11 — Asynchronous Rate Limiter
+
+Implemented non-blocking request and token quota management using asyncio.Lock and asynchronous waiting.
+
+Preserved atomic reservations, token reconciliation and conservative resource accounting.
+
+Added consistent state snapshots and deterministic concurrency tests covering concurrent admission and cancellation safety.
+
+**Results:** All 100 automated tests passed.
+
+**Limitations:** Process-local coordination, no strict FIFO fairness, immediate reconciliation notifications or overall waiting deadlines.
+
+**Next step:** Integrate the asynchronous rate limiter and native async providers into AsyncLLMGateway.
