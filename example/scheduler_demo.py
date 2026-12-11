@@ -49,11 +49,12 @@ async def main():
         for order_id in ORDERS:
 
             future = scheduler.submit(
-                lambda oid=order_id: run_session(
+                lambda oid=order_id: run_session( 
                     oid,
                     gateway
                 )
             )
+#  ""lambda"" - The default argument captures the current order ID. Without it, Python's late binding could cause all queued functions to use the final order ID in the loop.
 
             futures.append(future)
 
