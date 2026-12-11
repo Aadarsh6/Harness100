@@ -995,3 +995,26 @@ The demonstration used a simulated LLM provider. The scheduler is process-local 
 ### Next Step
 
 Implement session deadlines and running-task cancellation, followed by a controlled 100-session stress test.
+
+
+## 2026-12-11 — Session Deadlines and Active Cancellation
+
+Implemented end-to-end session deadlines covering queue waiting, provider communication, quota waiting and retry backoff.
+
+Added timer-based deadline enforcement, running-task cancellation, expired-job skipping and worker reuse after cancellation.
+
+### Verified Results
+
+- All 145 automated tests passed.
+- Running-session cancellation verified.
+- Queued and running-session deadlines verified.
+- Worker availability restored following cancellation.
+- Existing scheduler functionality preserved.
+
+### Limitations
+
+Cancellation remains cooperative. Blocking synchronous tools can delay cancellation. The scheduler remains in-memory and process-local.
+
+### Next Step
+
+Conduct a controlled 100-session stress test to measure runtime capacity, throughput, memory allocation and correctness.
