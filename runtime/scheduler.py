@@ -1,5 +1,6 @@
 
 import asyncio
+import math
 
 from dataclasses import dataclass
 from typing import Callable, Coroutine, Any
@@ -15,6 +16,10 @@ class SessionJob:
     factory: Callable[[], Coroutine[Any, Any, Any]]
 
     future: asyncio.Future
+
+    task: asyncio.Task | None = None
+
+    timer: asyncio.TimerHandle | None = None
 
 
 class AsyncSessionScheduler:
@@ -60,10 +65,22 @@ class AsyncSessionScheduler:
             for _ in range(self.max_workers)
         ]
 
-    def submit(self, factory):
+    def submit(self, factory, timeout=None):
 
         if self.state != "running":
             raise RuntimeError("Scheduler is not running")
+
+        if timeout is not None:
+
+            if (
+                isinstance(timeout, bool)
+                or not isinstance(timeout, (int, float))
+                or not math.isfinite(timeout)
+                or timeout <= 0
+            ):
+                raise ValueError(
+                    "Timeout must be positive and finite"
+                )
 
         loop = asyncio.get_running_loop()
 
@@ -86,7 +103,55 @@ class AsyncSessionScheduler:
                 "Session queue is full"
             ) from None
 
+        # Handle completion and manual cancellation
+
+        future.add_done_callback(
+            lambda completed: self._on_future_done(job)
+        )
+
+        # Start deadline from submission time
+
+        if timeout is not None:
+
+            job.timer = loop.call_later(
+                timeout,
+                self._expire_job,
+                job
+            )
+
         return future
+
+    def _on_future_done(self, job):
+
+        if job.timer is not None:
+
+            job.timer.cancel()
+
+            job.timer = None
+
+        if job.future.cancelled():
+
+            self._cancel_running_task(job)
+
+    def _cancel_running_task(self, job):
+
+        if (
+            job.task is not None
+            and not job.task.done()
+        ):
+
+            job.task.cancel()
+
+    def _expire_job(self, job):
+
+        if job.future.done():
+            return
+
+        job.future.set_exception(
+            TimeoutError("Session deadline exceeded")
+        )
+
+        self._cancel_running_task(job)
 
     async def _worker(self):
 
@@ -96,9 +161,9 @@ class AsyncSessionScheduler:
 
             try:
 
-                # Skip jobs cancelled before execution
+                # Skip cancelled or expired jobs
 
-                if job.future.cancelled():
+                if job.future.done():
                     continue
 
                 self.active += 1
@@ -110,15 +175,20 @@ class AsyncSessionScheduler:
 
                 try:
 
-                    result = await asyncio.create_task(
+                    job.task = asyncio.create_task(
                         job.factory()
                     )
 
+                    result = await job.task
+
                 except asyncio.CancelledError:
 
-                    job.future.cancel()
+                    if not job.future.done():
+
+                        job.future.cancel()
 
                     if asyncio.current_task().cancelling():
+
                         raise
 
                 except Exception as error:
@@ -134,6 +204,8 @@ class AsyncSessionScheduler:
                         job.future.set_result(result)
 
                 finally:
+
+                    job.task = None
 
                     self.active -= 1
 
@@ -154,13 +226,10 @@ class AsyncSessionScheduler:
 
     async def _shutdown(self):
 
-        # Wait for all accepted jobs to finish
-
         await self.queue.join()
 
-        # Stop idle workers
-
         for worker in self.workers:
+
             worker.cancel()
 
         await asyncio.gather(
