@@ -851,3 +851,25 @@ Real concurrent agent throughput, live retry recovery and cross-process coordina
 ### Next Step
 
 Implement asynchronous session-level provider failover.
+
+## 2026-12-11 — Asynchronous Session-Level Failover
+
+### Implementation
+
+- Implemented AsyncSessionFailoverProvider.
+- Preserved ordered provider fallback and session-level provider affinity.
+- Allowed fallback after retry exhaustion or local token-budget rejection.
+- Shared underlying gateways across independent sessions.
+- Prevented unsafe provider switching after the first successful response.
+
+### Verified Results
+
+All 120 automated tests passed, including ten new asynchronous failover tests covering provider selection, retry exhaustion, independent concurrent sessions, permanent failures and provider affinity.
+
+### Limitations
+
+Live asynchronous failover and complete concurrent agent execution remain unverified. Each failover instance assumes one sequential agent execution loop.
+
+### Next Step
+
+Implement AsyncHarness and integrate the complete asynchronous agent execution pipeline.
