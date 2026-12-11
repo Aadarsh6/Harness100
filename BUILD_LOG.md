@@ -823,3 +823,31 @@ Added consistent state snapshots and deterministic concurrency tests covering co
 **Limitations:** Process-local coordination, no strict FIFO fairness, immediate reconciliation notifications or overall waiting deadlines.
 
 **Next step:** Integrate the asynchronous rate limiter and native async providers into AsyncLLMGateway.
+
+## 2026-12-11 — Asynchronous LLM Gateway
+
+### Implementation
+
+- Implemented AsyncLLMGateway using native asynchronous providers.
+- Integrated asynchronous request and token quota management.
+- Introduced semaphore-based concurrency limits.
+- Implemented non-blocking exponential backoff.
+- Released semaphore permits during retry backoff.
+- Preserved cancellation propagation and conservative token accounting.
+- Integrated shared gateway metrics and token reconciliation.
+
+### Verified Results
+
+- All 110 automated tests passed.
+- Live Gemini gateway request completed in 1.31 seconds.
+- One successful attempt with zero failures and retries.
+- 39 reported tokens, correctly reconciled in the rate limiter.
+- Quota admission overhead: approximately 0.086 ms.
+
+### Limitations
+
+Real concurrent agent throughput, live retry recovery and cross-process coordination remain unverified.
+
+### Next Step
+
+Implement asynchronous session-level provider failover.
