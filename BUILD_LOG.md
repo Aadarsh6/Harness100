@@ -913,3 +913,28 @@ Only one agent session was executed. Live asynchronous failover, concurrent thro
 ### Next Step
 
 Controlled asynchronous fault injection followed by concurrent agent execution.
+
+## 2026-12-11 — Asynchronous Fault Injection and Recovery
+
+Successfully injected three simulated HTTP 503 failures into the primary provider.
+
+The asynchronous gateway exhausted its retry budget, applying exponential backoff of one and two seconds. The session failover controller then selected the real Gemini backup and maintained provider affinity.
+
+### Verified Results
+
+- Primary failures: 3
+- Retries: 2
+- Successful fallback: 1
+- Backup API requests: 3/3 successful
+- Agent execution: Verified
+- Reported token usage: 684
+- Total execution time: 8.48 seconds
+- Existing automated tests: 130 passing
+
+### Limitations
+
+The primary failure was simulated. Actual provider outages, mid-session recovery and concurrent agent throughput remain unverified.
+
+### Next Step
+
+Execute multiple independent agent sessions concurrently using shared gateway infrastructure.
