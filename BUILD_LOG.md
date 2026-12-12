@@ -1540,3 +1540,33 @@ Database cancellation is not yet connected to running coroutine cancellation. Di
 ### Next Step
 
 Transactional checkpoint storage and persistent harness integration.
+
+## 2026-12-12 — Transactional Checkpoint Storage
+
+### Implementation
+
+- Implemented atomic checkpoint storage.
+- Added sequential execution-step validation.
+- Preserved provider affinity across checkpoints.
+- Added optimistic concurrency control to checkpoint writes.
+- Combined final result storage and terminal state transition into a single atomic update.
+
+### Verified Results
+
+- Checkpoint creation and retrieval successful.
+- Nested provider metadata preserved through JSONB.
+- Skipped execution steps rejected.
+- Stale checkpoint writes rejected.
+- Provider switching rejected.
+- Concurrent checkpoint conflicts handled correctly.
+- Final result committed atomically.
+- Completed sessions protected against further modification.
+- All 163 automated tests passed.
+
+### Limitations
+
+Checkpoint verification used synthetic conversation history. Automatic checkpointing during actual agent execution and interrupted-session recovery remain pending.
+
+### Next Step
+
+Integrate persistent checkpointing with the asynchronous agent execution loop.
