@@ -1460,3 +1460,28 @@ Implement asynchronous database connection pooling and transactional database ac
 ### Next Step
 
 Design the persistent session data model, database schema and versioned migrations.
+
+## 2026-12-12 — Session Schema and Versioned Database Migrations
+
+### Implementation
+
+- Introduced the persistent sessions table.
+- Adopted a hybrid relational-document data model using structured columns and JSONB.
+- Added primary keys, check constraints and a composite database index.
+- Introduced transactional SQL migrations.
+- Implemented migration version tracking.
+
+### Verified Results
+
+- Initial migration applied successfully.
+- Subsequent execution correctly skipped the applied migration.
+- Database schema, indexes and constraints independently verified.
+- All 163 automated tests passed.
+
+### Limitations
+
+Concurrent migration execution, session state transitions, optimistic locking and checkpoint recovery remain pending.
+
+### Next Step
+
+Implement the persistent session repository.
