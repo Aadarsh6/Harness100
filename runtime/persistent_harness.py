@@ -2,7 +2,7 @@
 from gateway.errors import ProviderError
 
 from runtime.async_harness import AsyncHarness
-
+from persistence.session_repository import SessionConflictError
 
 class PersistentAsyncHarness(AsyncHarness):
 
@@ -58,6 +58,7 @@ class PersistentAsyncHarness(AsyncHarness):
             "steps": step
         }
 
+    
     async def run_session(
         self,
         session_id,
@@ -65,28 +66,95 @@ class PersistentAsyncHarness(AsyncHarness):
         verifier=None
     ):
 
-        # Each harness owns one independent session
-
         if self._used:
             raise RuntimeError("Harness already used")
 
         if self.provider.active_provider is not None:
-            raise RuntimeError("Expected fresh session provider")
+            raise RuntimeError(
+                "Expected fresh session provider"
+            )
 
         self._used = True
-
-        # 1. Atomically acquire queued session
 
         session = await self.repository.start_session(
             session_id,
             expected_version
         )
 
+        return await self._run_committed(
+            session,
+            verifier
+        )
+
+    async def resume_session(
+        self,
+        session_id,
+        expected_version,
+        verifier=None
+    ):
+
+        if self._used:
+            raise RuntimeError("Harness already used")
+
+        session = await self.repository.get_session(
+            session_id
+        )
+
+        if (
+            session is None
+            or session["status"] != "running"
+            or session["version"] != expected_version
+        ):
+            raise SessionConflictError(
+                "Session cannot be resumed"
+            )
+
+        if (
+            session["provider_name"]
+            != self.provider.active_provider
+        ):
+            raise ValueError(
+                "Recovered provider affinity mismatch"
+            )
+
+        self._used = True
+
+        session = (
+            await self.repository.reclaim_interrupted_session(
+                session_id,
+                expected_version
+            )
+        )
+
+        print(
+            "[RECOVERY] Resuming session:",
+            session_id
+        )
+
+        print(
+            "[RECOVERY] Completed steps:",
+            session["completed_steps"]
+        )
+
+        return await self._run_committed(
+            session,
+            verifier
+        )
+
+    async def _run_committed(
+        self,
+        session,
+        verifier
+    ):
+
+        session_id = session["session_id"]
+
         messages = session["messages"]
 
         version = session["version"]
 
         max_steps = session["max_steps"]
+
 
         # 2. Agent execution loop
 
