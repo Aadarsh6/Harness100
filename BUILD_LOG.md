@@ -1211,3 +1211,31 @@ Blocking synchronous tools still block the event loop. End-to-end Docker-backed 
 ### Next Step
 
 Integrate AsyncHarness with the shared Docker sandbox pool through a controlled tool-calling experiment.
+
+## 2026-12-12 — End-to-End Sandbox Integration
+
+### Implementation
+
+- Integrated AsyncHarness with the asynchronous tool registry and shared Docker sandbox pool.
+- Introduced a sandbox-backed computation tool using dependency injection and closures.
+- Restricted computation inputs through JSON Schema and explicit runtime validation.
+- Implemented a deterministic simulated provider that derives its final response from actual sandbox output.
+
+### Verified Results
+
+- All 163 automated tests passed.
+- End-to-end execution completed in 2.70 seconds.
+- Agent completed in two steps.
+- Correct computation result: 5050.
+- Two successful simulated provider requests.
+- One successful Docker execution.
+- Zero executor errors or pending executions.
+- Successful container cleanup.
+
+### Limitations
+
+The provider was simulated, while Docker execution was real. Arbitrary generated code execution and hostile-code isolation remain unverified.
+
+### Next Step
+
+Connect a real Gemini provider to the sandbox-backed computation tool.
