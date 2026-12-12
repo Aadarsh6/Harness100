@@ -1,0 +1,208 @@
+
+from gateway.errors import ProviderError
+
+from runtime.async_harness import AsyncHarness
+
+
+class PersistentAsyncHarness(AsyncHarness):
+
+    def __init__(
+        self,
+        provider,
+        registry,
+        repository
+    ):
+
+        super().__init__(
+            provider=provider,
+            registry=registry
+        )
+
+        self.repository = repository
+
+        self._used = False
+
+    @staticmethod
+    def _final_result(response, step, verifier):
+
+        output = response.content
+
+        if (
+            response.finish_reason != "stop"
+            or not output
+        ):
+
+            status = "incomplete"
+
+        elif verifier is None:
+
+            status = "finished"
+
+        else:
+
+            try:
+
+                status = (
+                    "verified"
+                    if verifier(output)
+                    else "verification_failed"
+                )
+
+            except Exception:
+
+                status = "verification_error"
+
+        return {
+            "status": status,
+            "output": output,
+            "steps": step
+        }
+
+    async def run_session(
+        self,
+        session_id,
+        expected_version=0,
+        verifier=None
+    ):
+
+        # Each harness owns one independent session
+
+        if self._used:
+            raise RuntimeError("Harness already used")
+
+        if self.provider.active_provider is not None:
+            raise RuntimeError("Expected fresh session provider")
+
+        self._used = True
+
+        # 1. Atomically acquire queued session
+
+        session = await self.repository.start_session(
+            session_id,
+            expected_version
+        )
+
+        messages = session["messages"]
+
+        version = session["version"]
+
+        max_steps = session["max_steps"]
+
+        # 2. Agent execution loop
+
+        for step in range(
+            session["completed_steps"] + 1,
+            max_steps + 1
+        ):
+
+            print(f"\n[PERSISTENT HARNESS] Step {step}")
+
+            try:
+
+                response = await self.provider.complete(
+                    messages=messages,
+                    tools=self.registry.get_schemas()
+                )
+
+            except ProviderError as error:
+
+                failed = await self.repository.fail_provider(
+                    session_id=session_id,
+                    expected_version=version,
+                    completed_steps=step - 1,
+                    error_code=error.code
+                )
+
+                return failed["result"]
+
+            # 3. Preserve assistant message and metadata
+
+            messages.append(response.to_message())
+
+            provider_name = self.provider.active_provider
+
+            if provider_name is None:
+
+                raise RuntimeError(
+                    "Session provider is not pinned"
+                )
+
+            result = None
+
+            # 4. Handle final response
+
+            if not response.tool_calls:
+
+                result = self._final_result(
+                    response,
+                    step,
+                    verifier
+                )
+
+            else:
+
+                # Execute complete tool-call batch
+
+                for tool_call in response.tool_calls:
+
+                    print(
+                        "[LLM] Requested:",
+                        tool_call.name
+                    )
+
+                    tool_result = await self._execute_tool(
+                        tool_call.name,
+                        tool_call.arguments
+                    )
+
+                    print("[TOOL] Result:", tool_result)
+
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": tool_result
+                    })
+
+                # Execution budget exhausted
+
+                if step == max_steps:
+
+                    result = {
+                        "status": "max_steps_reached",
+                        "output": None,
+                        "steps": step
+                    }
+
+            # 5. Commit completed iteration
+
+            checkpoint = await self.repository.save_checkpoint(
+                session_id=session_id,
+                expected_version=version,
+                messages=messages,
+                completed_steps=step,
+                provider_name=provider_name,
+                result=result
+            )
+
+            # Always use latest committed version
+
+            version = checkpoint["version"]
+
+            messages = checkpoint["messages"]
+
+            print(
+                f"[CHECKPOINT] "
+                f"Step={step}, "
+                f"Version={version}, "
+                f"Status={checkpoint['status']}"
+            )
+
+            # 6. Return only after terminal commit
+
+            if result is not None:
+
+                return checkpoint["result"]
+
+        raise RuntimeError(
+            "Session ended without a terminal checkpoint"
+        )
