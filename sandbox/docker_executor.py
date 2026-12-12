@@ -1,0 +1,175 @@
+
+import asyncio
+import uuid
+import math
+
+from dataclasses import dataclass
+
+
+@dataclass
+class ExecutionResult:
+
+    status: str
+    stdout: str
+    stderr: str
+    exit_code: int | None
+    container_name: str
+
+
+class AsyncDockerExecutor:
+
+    IMAGE = "python:3.13-slim"
+
+    async def _docker(self, *args, timeout=15):
+
+        process = await asyncio.create_subprocess_exec(
+            "docker",
+            *args,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE
+        )
+
+        communication = asyncio.create_task(
+            process.communicate()
+        )
+
+        try:
+
+            stdout, stderr = await asyncio.wait_for(
+                asyncio.shield(communication),
+                timeout=timeout
+            )
+
+        except (TimeoutError, asyncio.CancelledError):
+
+            if process.returncode is None:
+
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+
+            await communication
+
+            raise
+
+        return (
+            process.returncode,
+            stdout.decode("utf-8", errors="replace"),
+            stderr.decode("utf-8", errors="replace")
+        )
+
+    async def execute(self, code, timeout=5):
+
+        if not isinstance(code, str) or not code.strip():
+            raise ValueError("Python code is required")
+
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("Invalid timeout")
+
+        name = f"harness100-{uuid.uuid4().hex}" #!This prevents naming conflicts when multiple agents execute tools concurrently and lets us identify the exact container to remove.
+
+        try:
+
+            # 1. Create restricted container
+
+            exit_code, stdout, stderr = await self._docker(
+                "create",
+                "--name", name,
+                "--label", "managed-by=harness100",
+                "--pull", "never",
+                "--network", "none",
+                "--memory", "128m",
+                "--memory-swap", "128m",
+                "--cpus", "0.5",
+                "--pids-limit", "64",
+                "--read-only",
+                "--user", "1000:1000",
+                "--cap-drop", "ALL",
+                "--security-opt", "no-new-privileges",
+                "--log-driver", "local",
+                "--log-opt", "max-size=1m",
+                "--log-opt", "max-file=1",
+                self.IMAGE,
+                "python", "-I", "-B", "-u", "-c", code
+            )
+
+            if exit_code != 0:
+
+                raise RuntimeError(
+                    f"Container creation failed: {stderr}"
+                )
+
+            # 2. Start execution and capture output
+
+            try:
+
+                _, stdout, stderr = await self._docker(
+                    "start", "--attach", name,
+                    timeout=timeout
+                )
+
+            except TimeoutError:
+
+                return ExecutionResult(
+                    status="timeout",
+                    stdout="",
+                    stderr="Execution deadline exceeded",
+                    exit_code=None,
+                    container_name=name
+                )
+
+            # 3. Inspect actual container exit status
+
+            result_code, state, error = await self._docker(
+                "inspect",
+                "--format",
+                "{{.State.Status}} {{.State.ExitCode}}",
+                name
+            )
+
+            if result_code != 0:
+
+                raise RuntimeError(
+                    f"Container inspection failed: {error}"
+                )
+
+            status, exit_code = state.strip().split()
+
+            if status != "exited":
+
+                raise RuntimeError(
+                    f"Unexpected container state: {status}"
+                )
+
+            exit_code = int(exit_code)
+
+            return ExecutionResult(
+                status=(
+                    "success" if exit_code == 0
+                    else "failed"
+                ),
+                stdout=stdout,
+                stderr=stderr,
+                exit_code=exit_code,
+                container_name=name
+            )
+
+        finally:
+
+            # 4. Remove container even after failure
+
+            cleanup_code, _, cleanup_error = (
+                await self._docker(
+                    "rm", "--force", name
+                )
+            )
+
+            if (
+                cleanup_code != 0
+                and "No such container" not in cleanup_error
+            ):
+
+                raise RuntimeError(
+                    f"Container cleanup failed: {cleanup_error}"
+                )
