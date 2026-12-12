@@ -10,7 +10,6 @@ from jsonschema import ValidationError
 
 from gateway.base import ModelResponse, ToolCall
 from gateway.errors import ProviderError
-
 from runtime.async_harness import AsyncHarness
 
 
@@ -48,10 +47,11 @@ def create_harness(max_steps=10):
 
     registry.get_schemas.return_value = []
 
-    registry.execute.return_value = {
-        "success": True,
-        "product": "Keyboard"
-    }
+    registry.execute_async = AsyncMock(
+        return_value={
+            "product": "Keyboard"
+        }
+    )
 
     harness = AsyncHarness(
         provider=provider,
@@ -96,7 +96,7 @@ async def test_async_multi_step_execution():
     assert result["status"] == "verified"
     assert result["steps"] == 2
 
-    registry.execute.assert_called_once_with(
+    registry.execute_async.assert_awaited_once_with(
         "get_order",
         {"order_id": "501"}
     )
@@ -213,7 +213,7 @@ async def test_async_provider_error():
     assert result["status"] == "provider_error"
     assert result["error"] == "http_503"
 
-    registry.execute.assert_not_called()
+    registry.execute_async.assert_not_called()
 
 
 # ==========================================
@@ -225,7 +225,7 @@ async def test_async_tool_validation():
 
     harness, provider, registry = create_harness()
 
-    registry.execute.side_effect = ValidationError(
+    registry.execute_async.side_effect = ValidationError(
         "Invalid order ID"
     )
 
@@ -243,7 +243,7 @@ async def test_async_tool_validation():
 
     assert result["steps"] == 4
 
-    registry.execute.assert_called_once()
+    registry.execute_async.assert_awaited_once()
 
     messages = provider.complete.await_args.kwargs[
         "messages"
@@ -351,7 +351,7 @@ async def test_async_harness_cancellation():
 
             await task
 
-        registry.execute.assert_not_called()
+        registry.execute_async.assert_not_awaited()
 
     finally:
 
