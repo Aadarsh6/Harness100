@@ -1,0 +1,29 @@
+
+services:
+
+  postgres:
+    image: postgres:17
+
+    container_name: harness100-postgres
+
+    environment:
+      POSTGRES_USER: harness100
+      POSTGRES_PASSWORD: ${HARNESS_DB_PASSWORD:?Set HARNESS_DB_PASSWORD}
+      POSTGRES_DB: harness100
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U harness100 -d harness100"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
