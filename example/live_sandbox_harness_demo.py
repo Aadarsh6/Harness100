@@ -19,6 +19,7 @@ from gateway.providers.async_openai_provider import (
 
 from gateway.async_gateway import AsyncLLMGateway
 from gateway.async_rate_limiter import AsyncSlidingWindowRateLimiter
+from gateway.rate_limiter import estimate_request_tokens
 from gateway.async_failover import AsyncSessionFailoverProvider
 
 from runtime.async_harness import AsyncHarness
@@ -103,6 +104,7 @@ async def main():
         gateway = AsyncLLMGateway(
             provider=provider,
             rate_limiter=limiter,
+            token_estimator=estimate_request_tokens,
             reconcile_usage=True,
             max_concurrency=2
         )
