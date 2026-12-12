@@ -13,22 +13,32 @@ async def main():
     executor = AsyncDockerExecutor()
 
     experiments = [
-        (
-            "Successful execution",
-            "print(sum(range(101)))",
-            "success"
-        ),
-        (
-            "Runtime error",
-            "print(10 / 0)",
-            "failed"
-        ),
-        (
-            "Execution timeout",
-            "while True: pass",
-            "timeout"
-        )
-    ]
+    (
+        "Successful execution",
+        "print(sum(range(101)))",
+        "success"
+    ),
+    (
+        "Runtime error",
+        "print(10 / 0)",
+        "failed"
+    ),
+    (
+        "Execution timeout",
+        "while True: pass",
+        "timeout"
+    ),
+    (
+        "Excessive stdout",
+        "print('x' * 100000)",
+        "output_limit"
+    ),
+    (
+        "Excessive stderr",
+        "import sys; sys.stderr.write('x' * 100000)",
+        "output_limit"
+    )
+]
 
     for title, code, expected_status in experiments:
 
