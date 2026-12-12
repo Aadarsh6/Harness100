@@ -1363,3 +1363,49 @@ Resource settings were inspected rather than tested under exhaustion. Hostile-co
 ### Next Step
 
 Test cancellation during live Docker execution, container cleanup and sandbox slot recovery.
+
+
+## 2026-12-12 — Live Sandbox Cancellation and Phase 4 Completion
+
+### Objective
+
+Verify cancellation propagation, container cleanup and resource recovery during real Docker execution.
+
+### Verified Results
+
+- Confirmed a running Docker container before cancellation.
+- Successfully propagated asyncio.CancelledError.
+- Cancellation and cleanup completed in 0.49 seconds.
+- Cancelled container successfully removed.
+- Sandbox execution slot released.
+- Subsequent execution through the same pool succeeded.
+- Zero remaining containers.
+- Zero executor errors.
+- All 163 automated tests passed.
+
+### Phase 4 Deliverables
+
+- Restricted Docker execution environment.
+- Asynchronous Docker subprocess management.
+- Explicit container lifecycle management.
+- Execution timeouts.
+- Bounded stdout and stderr capture.
+- Sandbox pooling and backpressure.
+- Asynchronous tool registry.
+- Real LLM-driven sandbox execution.
+- Concurrent sandbox-backed agents.
+- Security and resource configuration verification.
+- Ephemeral container state isolation.
+- Real running-container cancellation and resource recovery.
+
+### Remaining Limitations
+
+Hostile-code security, resource exhaustion enforcement, Docker daemon crash recovery, interrupted container creation and repeated cancellation require further testing.
+
+### Status
+
+Phase 4 baseline completed.
+
+### Next Phase
+
+Persistent
