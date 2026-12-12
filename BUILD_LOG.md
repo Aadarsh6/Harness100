@@ -1326,3 +1326,40 @@ The workload uses trusted allowlisted computation tools. Production-scale throug
 ### Next Step
 
 Verify sandbox isolation, resource-limit configuration and real cancellation behaviour before introducing persistent checkpoints.
+
+## 2026-12-12 — Sandbox Isolation and Resource Configuration Verification
+
+### Verified Security Restrictions
+
+- Non-root execution with UID and GID 1000.
+- Network isolation with only the loopback interface available.
+- Read-only filesystem write rejection.
+- Zero effective and bounding Linux capabilities.
+- No-new-privileges enabled.
+
+### Verified Resource Configuration
+
+- Memory limit: 128 MiB.
+- Additional swap allowance: zero.
+- CPU quota: 0.5 CPU.
+- Process/thread limit: 64.
+
+### Container State Isolation
+
+Created a temporary marker inside one container and verified that it was absent from a subsequent independent container.
+
+Both executions used unique container identities.
+
+### Results
+
+All sandbox isolation demonstration assertions passed.
+
+Latest confirmed regression baseline: 163 automated tests.
+
+### Limitations
+
+Resource settings were inspected rather than tested under exhaustion. Hostile-code security and real running-container cancellation remain unverified.
+
+### Next Step
+
+Test cancellation during live Docker execution, container cleanup and sandbox slot recovery.
