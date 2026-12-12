@@ -1511,3 +1511,32 @@ Implement the persistent session repository.
 ### Next Step
 
 Implement atomic session state transitions and optimistic locking to prevent conflicting concurrent updates.git
+
+## 2026-12-12 — Optimistic Locking and Session State Transitions
+
+### Implementation
+
+- Introduced atomic compare-and-swap database updates.
+- Implemented optimistic locking using session version numbers.
+- Added session state transition enforcement.
+- Introduced structured SessionConflictError handling.
+
+### Verified Results
+
+- Two concurrent workers attempted to start the same session.
+- Exactly one worker successfully acquired the session.
+- Conflicting updates rejected.
+- Stale versions rejected.
+- Invalid state transitions rejected.
+- Queued and running session cancellation verified at the database level.
+- Rejected updates preserved existing session state.
+- Demonstration records cleaned up.
+- All 163 automated tests passed.
+
+### Limitations
+
+Database cancellation is not yet connected to running coroutine cancellation. Distributed ownership and exactly-once tool execution are not established.
+
+### Next Step
+
+Transactional checkpoint storage and persistent harness integration.
