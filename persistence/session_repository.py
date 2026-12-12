@@ -84,6 +84,58 @@ class SessionRepository:
         return self._decode_session(row)
 
 
+
+    async def fail_provider(
+        self,
+        session_id,
+        expected_version,
+        completed_steps,
+        error_code
+    ):
+
+        result = {
+            "status": "provider_error",
+            "output": None,
+            "steps": completed_steps + 1,
+            "error": error_code
+        }
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            row = await connection.fetchrow(
+                """
+                UPDATE sessions
+
+                SET status = 'failed',
+                    result = $4::jsonb,
+                    version = version + 1,
+                    updated_at = NOW()
+
+                WHERE session_id = $1
+                AND version = $2
+                AND completed_steps = $3
+                AND status = 'running'
+                AND completed_steps < max_steps
+
+                RETURNING *
+                """,
+                session_id,
+                expected_version,
+                completed_steps,
+                json.dumps(result)
+            )
+
+        if row is None:
+
+            raise SessionConflictError(
+                "Provider failure update rejected"
+            )
+
+        return self._decode_session(row)
+
+
     async def save_checkpoint(
         self,
         session_id,
