@@ -83,6 +83,140 @@ class SessionRepository:
 
         return self._decode_session(row)
 
+
+    async def save_checkpoint(
+        self,
+        session_id,
+        expected_version,
+        messages,
+        completed_steps,
+        provider_name,
+        result=None
+    ):
+
+        # 1. Validate checkpoint data
+
+        if (
+            type(expected_version) is not int
+            or expected_version < 0
+        ):
+            raise ValueError("Invalid session version")
+
+        if (
+            type(completed_steps) is not int
+            or completed_steps < 1
+        ):
+            raise ValueError("Invalid completed step count")
+
+        if (
+            not isinstance(messages, list)
+            or not messages
+            or not all(
+                isinstance(message, dict)
+                for message in messages
+            )
+        ):
+            raise ValueError("Invalid message history")
+
+        if (
+            not isinstance(provider_name, str)
+            or not provider_name.strip()
+        ):
+            raise ValueError("Invalid provider name")
+
+        target_status = "running"
+
+        # 2. Handle terminal checkpoints
+
+        if result is not None:
+
+            if not isinstance(result, dict):
+                raise ValueError("Invalid final result")
+
+            if result.get("steps") != completed_steps:
+                raise ValueError("Result step mismatch")
+
+            outcome = result.get("status")
+
+            if outcome in (
+                "verified",
+                "finished",
+                "verification_failed",
+                "verification_error"
+            ):
+                target_status = "completed"
+
+            elif outcome == "incomplete":
+
+                target_status = "failed"
+
+            else:
+
+                raise ValueError("Invalid terminal outcome")
+
+        # 3. Serialize checkpoint data
+
+        messages_json = json.dumps(
+            messages,
+            allow_nan=False
+        )
+
+        result_json = (
+            json.dumps(result, allow_nan=False)
+            if result is not None
+            else None
+        )
+
+        # 4. Atomically commit checkpoint
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            row = await connection.fetchrow(
+                """
+                UPDATE sessions
+
+                SET messages = $3::jsonb,
+                    completed_steps = $4,
+                    provider_name = $5,
+                    status = $6,
+                    result = $7::jsonb,
+                    version = version + 1,
+                    updated_at = NOW()
+
+                WHERE session_id = $1
+                AND version = $2
+                AND status = 'running'
+                AND completed_steps = $4::integer - 1
+                AND completed_steps < max_steps
+                AND (
+                    provider_name IS NULL
+                    OR provider_name = $5
+                )
+
+                RETURNING *
+                """,
+                session_id,
+                expected_version,
+                messages_json,
+                completed_steps,
+                provider_name,
+                target_status,
+                result_json
+            )
+
+        if row is None:
+
+            raise SessionConflictError(
+                f"Checkpoint rejected for session "
+                f"{session_id}: stale version, "
+                "invalid state, step conflict, "
+                "exhausted budget or provider mismatch"
+            )
+
+        return self._decode_session(row)
+
     
     async def _transition(
         self,
