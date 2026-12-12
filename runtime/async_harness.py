@@ -25,7 +25,7 @@ class AsyncHarness:
         self.registry = registry
         self.max_steps = max_steps
 
-    def _execute_tool(self, name, raw_arguments):
+    async def _execute_tool(self, name, raw_arguments):
 
         try:
 
@@ -47,7 +47,7 @@ class AsyncHarness:
 
         try:
 
-            result = self.registry.execute(
+            result = await self.registry.execute_async(
                 name,
                 arguments
             )
@@ -169,7 +169,7 @@ class AsyncHarness:
                     tool_call.name
                 )
 
-                result = self._execute_tool(
+                result = await self._execute_tool(
                     tool_call.name,
                     tool_call.arguments
                 )

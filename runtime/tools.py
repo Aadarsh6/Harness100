@@ -1,7 +1,19 @@
+import inspect
+
 from jsonschema import Draft202012Validator
 
 
 class ToolRegistry:
+
+    async def execute_async(self, name, arguments):
+
+        result = self.execute(name, arguments)
+
+        if inspect.isawaitable(result):
+
+            return await result
+
+        return result
 
     def __init__(self):
         self.functions = {}
