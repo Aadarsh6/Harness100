@@ -1282,3 +1282,47 @@ The tool executes trusted computation code with validated integer inputs. Arbitr
 ### Next Step
 
 Test multiple concurrent real LLM-driven agents sharing a bounded Docker sandbox pool.
+
+
+## 2026-12-12 — Concurrent Live LLM-Driven Sandbox Agents
+
+### Objective
+
+Validate concurrent real LLM-driven agent execution using shared gateway quotas, bounded scheduling and Docker sandbox resources.
+
+### Configuration
+
+- Three independent agent sessions.
+- Three scheduler workers.
+- Maximum provider concurrency: 2.
+- Maximum sandbox concurrency: 2.
+- Request quota: 2 requests per 5 seconds.
+- Token quota: 6,000 tokens per 5 seconds.
+- Independent session histories and provider affinity.
+
+### Verified Results
+
+- All 163 automated tests passed.
+- All three agent sessions verified.
+- Six successful Gemini requests.
+- Three successful Docker executions using unique containers.
+- Peak active sessions: 3.
+- Peak provider concurrency: 2.
+- Peak occupied sandbox slots: 2.
+- End-to-end elapsed time: 10.73 seconds.
+- Reported token usage: 1,120.
+- Zero provider failures, retries or executor errors.
+- Zero active or queued sessions after shutdown.
+- Successful container cleanup.
+
+### Engineering Findings
+
+Independent agent sessions can share centralized provider and sandbox resources without exceeding their configured concurrency limits or mixing tool results.
+
+### Limitations
+
+The workload uses trusted allowlisted computation tools. Production-scale throughput, arbitrary-code security and Docker cancellation recovery remain unverified.
+
+### Next Step
+
+Verify sandbox isolation, resource-limit configuration and real cancellation behaviour before introducing persistent checkpoints.
