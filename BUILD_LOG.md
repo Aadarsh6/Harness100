@@ -1082,3 +1082,37 @@ All 145 automated tests passed, and both 100-session stress experiments passed.
 ### Next Phase
 
 Docker-based tool execution, resource isolation and sandbox lifecycle management.
+
+## 2026-12-12 — Asynchronous Docker Executor
+
+### Implementation
+
+- Configured Docker Desktop with a Linux engine through WSL2.
+- Implemented asynchronous Docker CLI execution using asyncio subprocesses.
+- Introduced unique container identities and explicit lifecycle management.
+- Configured CPU, memory, process, network and privilege restrictions.
+- Implemented execution timeouts and automatic container cleanup.
+- Configured bounded Docker log rotation.
+
+### Problem Encountered
+
+Container startup failed because the local logging driver's default compression conflicted with max-file=1.
+
+Improved error propagation to expose the underlying Docker daemon error and resolved the conflict using compress=false.
+
+### Verified Results
+
+- Successful Python execution: 4.06 seconds.
+- Runtime error capture: 1.85 seconds.
+- Infinite-loop timeout: 5.71 seconds.
+- No remaining Harness100 containers after execution.
+- All three executor demonstration assertions passed.
+- Previously verified regression suite: 145 tests.
+
+### Limitations
+
+Output capture in host memory is currently unbounded. Cancellation during container lifecycle operations and daemon failures require further testing. Hostile-code security has not been established.
+
+### Next Step
+
+Implement bounded subprocess output capture.
