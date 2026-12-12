@@ -1570,3 +1570,32 @@ Checkpoint verification used synthetic conversation history. Automatic checkpoin
 ### Next Step
 
 Integrate persistent checkpointing with the asynchronous agent execution loop.
+
+
+## 2026-12-12 — Persistent Agent Execution
+
+### Implementation
+
+- Introduced PersistentAsyncHarness.
+- Integrated automatic checkpointing into the agent execution loop.
+- Preserved conversation history, tool results and provider affinity.
+- Implemented terminal checkpoint storage and provider failure handling.
+- Preserved compatibility with the existing runtime.
+
+### Verified Results
+
+- All 163 automated tests passed.
+- Transactional checkpoint demonstration passed.
+- Persistent harness integration completed in 3.75 seconds.
+- Independently confirmed checkpoint commitment before the next provider request.
+- Real Docker computation returned the correct result.
+- Final session state, conversation history and verification result persisted successfully.
+- Demonstration record cleaned up.
+
+### Limitations
+
+The provider was simulated. Terminal failure paths, interrupted-session resumption and actual process-crash recovery require separate verification.
+
+### Next Step
+
+Implement controlled session resumption from the last committed checkpoint.
