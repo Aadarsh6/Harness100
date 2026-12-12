@@ -1239,3 +1239,46 @@ The provider was simulated, while Docker execution was real. Arbitrary generated
 ### Next Step
 
 Connect a real Gemini provider to the sandbox-backed computation tool.
+
+## 2026-12-12 — Live LLM-Driven Sandbox Execution
+
+### Objective
+
+Verify the complete agent execution pipeline using a real LLM provider and real Docker-backed tool execution.
+
+### Implementation
+
+- Integrated Gemini with the sandbox-backed computation tool.
+- Preserved centralized gateway quotas, token reconciliation and session provider affinity.
+- Recorded actual tool results included in model input history.
+- Verified both final output correctness and successful sandbox execution.
+
+### Configuration Issue
+
+The initial demo enabled token reconciliation without supplying a token estimator. Gateway configuration validation rejected the invalid setup before execution.
+
+Resolved by supplying the existing estimate_request_tokens function.
+
+### Verified Results
+
+- Agent status: verified.
+- Correct result: 5050.
+- Agent steps: 2.
+- End-to-end latency: 3.56 seconds.
+- Successful Gemini requests: 2/2.
+- Average provider latency: 633.95 ms.
+- Input tokens: 375.
+- Output tokens: 25.
+- Total tokens: 400.
+- Active token reservations: 154 + 246 = 400.
+- Successful Docker executions: 1.
+- Zero provider failures, retries or executor errors.
+- Zero pending sandbox executions.
+
+### Limitations
+
+The tool executes trusted computation code with validated integer inputs. Arbitrary LLM-generated code execution, concurrent sandbox-backed agents and hostile-code isolation remain unverified.
+
+### Next Step
+
+Test multiple concurrent real LLM-driven agents sharing a bounded Docker sandbox pool.
