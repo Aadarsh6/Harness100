@@ -84,6 +84,48 @@ class SessionRepository:
         return self._decode_session(row)
 
 
+    async def reclaim_interrupted_session(
+        self,
+        session_id,
+        expected_version
+    ):
+
+        if (
+            type(expected_version) is not int
+            or expected_version < 0
+        ):
+            raise ValueError("Invalid session version")
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            row = await connection.fetchrow(
+                """
+                UPDATE sessions
+
+                SET version = version + 1,
+                    updated_at = NOW()
+
+                WHERE session_id = $1
+                AND version = $2
+                AND status = 'running'
+                AND completed_steps < max_steps
+
+                RETURNING *
+                """,
+                session_id,
+                expected_version
+            )
+
+        if row is None:
+
+            raise SessionConflictError(
+                "Interrupted session reclamation rejected"
+            )
+
+        return self._decode_session(row)
+
 
     async def fail_provider(
         self,
