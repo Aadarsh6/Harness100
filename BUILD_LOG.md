@@ -1178,3 +1178,36 @@ Pool concurrency is process-local. Actual Docker cancellation recovery, daemon f
 ### Next Step
 
 Introduce asynchronous tool execution in the tool registry and integrate the sandbox pool with AsyncHarness.
+
+
+## 2026-12-12 — Asynchronous Tool Execution
+
+### Implementation
+
+- Extended ToolRegistry with asynchronous tool dispatch.
+- Used inspect.isawaitable() to support synchronous functions, asynchronous functions and functions returning awaitable objects.
+- Preserved existing JSON Schema validation and synchronous runtime compatibility.
+- Updated AsyncHarness to await tool execution.
+
+### Regression and Resolution
+
+Two existing tests failed because their synchronous Mock objects no longer matched the asynchronous registry interface.
+
+Migrated the tests to AsyncMock and await-aware assertions.
+
+### Verified Results
+
+- All 163 automated tests passed.
+- Synchronous tool compatibility preserved.
+- Asynchronous tool execution verified.
+- Argument validation before execution verified.
+- Exception and cancellation propagation verified.
+- Unknown-tool handling verified.
+
+### Limitations
+
+Blocking synchronous tools still block the event loop. End-to-end Docker-backed tool execution through the agent harness remains pending.
+
+### Next Step
+
+Integrate AsyncHarness with the shared Docker sandbox pool through a controlled tool-calling experiment.
