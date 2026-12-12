@@ -1116,3 +1116,33 @@ Output capture in host memory is currently unbounded. Cancellation during contai
 ### Next Step
 
 Implement bounded subprocess output capture.
+
+## 2026-12-12 — Bounded Sandbox Output Capture
+
+### Implementation
+
+- Replaced unbounded subprocess communicate() with incremental stream reading.
+- Introduced concurrent stdout and stderr consumption.
+- Implemented 4 KiB chunk reads and a shared 64 KiB raw output budget.
+- Added output-limit detection, subprocess termination and container cleanup.
+- Separated subprocess execution from Docker-specific operations for independent testing.
+
+### Verified Results
+
+- All 150 automated tests passed.
+- All five Docker execution experiments passed.
+- Excessive stdout and stderr correctly returned output_limit.
+- Exact 65,536-byte capture verified for ASCII test programs.
+- Successful container cleanup.
+
+### Engineering Finding
+
+Container memory limits do not restrict memory consumed by the host process when collecting container output. Independent output budgets are necessary to protect the runtime.
+
+### Limitations
+
+Docker daemon failure recovery, orphan reconciliation, lifecycle cancellation and hostile-code security remain unverified.
+
+### Next Step
+
+Implement a bounded sandbox execution pool with concurrency limits, backpressure and observability.
