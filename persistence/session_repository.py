@@ -146,7 +146,10 @@ class SessionRepository:
             ):
                 target_status = "completed"
 
-            elif outcome == "incomplete":
+            elif outcome in (
+                "incomplete",
+                "max_steps_reached"
+            ):
 
                 target_status = "failed"
 
@@ -190,6 +193,7 @@ class SessionRepository:
                 AND status = 'running'
                 AND completed_steps = $4::integer - 1
                 AND completed_steps < max_steps
+                AND ($6 <> 'running' OR $4::integer < max_steps)
                 AND (
                     provider_name IS NULL
                     OR provider_name = $5
