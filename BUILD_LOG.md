@@ -1599,3 +1599,33 @@ The provider was simulated. Terminal failure paths, interrupted-session resumpti
 ### Next Step
 
 Implement controlled session resumption from the last committed checkpoint.
+
+## 2026-12-12 — Durable Session Resumption
+
+### Implementation
+
+- Introduced interrupted-session reclamation with optimistic concurrency control.
+- Implemented PinnedSessionProvider for restoring provider affinity.
+- Extracted a shared execution loop for new and resumed sessions.
+- Restored committed conversation history and remaining execution budget from PostgreSQL.
+
+### Verified Results
+
+- All 163 automated tests passed.
+- Persistent harness regression demonstration passed.
+- Execution interrupted after the first committed checkpoint.
+- Session restored using fresh runtime objects and database connections.
+- Execution resumed from step 2.
+- Original provider affinity and tool results preserved.
+- Zero repeated Docker executions during recovery.
+- One successful provider request during recovery.
+- Final result verified and committed at session version 4.
+- Total recovery experiment elapsed time: 4.71 seconds.
+
+### Limitations
+
+Interruption was simulated using asyncio cancellation within the same Python process. Actual process termination, automatic dead-worker detection and distributed ownership remain unverified.
+
+### Next Step
+
+Verify recovery after forced worker-process termination.
