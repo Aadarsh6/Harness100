@@ -90,6 +90,7 @@ class AsyncDockerExecutor:
                 "--log-driver", "local",
                 "--log-opt", "max-size=1m",
                 "--log-opt", "max-file=1",
+                "--log-opt", "compress=false",
                 self.IMAGE,
                 "python", "-I", "-B", "-u", "-c", code
             )
@@ -104,10 +105,14 @@ class AsyncDockerExecutor:
 
             try:
 
-                _, stdout, stderr = await self._docker(
+                start_code, stdout, stderr = await self._docker(
                     "start", "--attach", name,
                     timeout=timeout
                 )
+
+                print("[DOCKER] Start exit code:", start_code)
+                print("[DOCKER] STDOUT:", repr(stdout))
+                print("[DOCKER] STDERR:", repr(stderr))
 
             except TimeoutError:
 
@@ -137,9 +142,20 @@ class AsyncDockerExecutor:
             status, exit_code = state.strip().split()
 
             if status != "exited":
+            
+                _, state_details, inspect_error = await self._docker(
+                    "inspect",
+                    "--format",
+                    "{{json .State}}",
+                    name
+                )
 
                 raise RuntimeError(
-                    f"Unexpected container state: {status}"
+                    f"Container state: {status}\n"
+                    f"Start exit code: {start_code}\n"
+                    f"Docker stderr: {stderr}\n"
+                    f"State details: {state_details}\n"
+                    f"Inspect error: {inspect_error}"
                 )
 
             exit_code = int(exit_code)
