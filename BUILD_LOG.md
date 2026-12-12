@@ -1146,3 +1146,35 @@ Docker daemon failure recovery, orphan reconciliation, lifecycle cancellation an
 ### Next Step
 
 Implement a bounded sandbox execution pool with concurrency limits, backpressure and observability.
+
+
+## 2026-12-12 — Bounded Docker Sandbox Execution Pool
+
+### Implementation
+
+- Introduced a shared asynchronous sandbox execution pool.
+- Implemented semaphore-based concurrency control.
+- Added bounded admission capacity and backpressure.
+- Added cancellation-aware resource accounting.
+- Separated infrastructure errors from program execution results.
+- Preserved fresh-container execution for each task.
+
+### Verified Results
+
+- All 156 automated tests passed.
+- Five independent Docker workloads completed successfully.
+- All five outputs matched expected results.
+- Peak occupied sandbox slots: 2.
+- Total execution time: 8.98 seconds.
+- Five unique container identities.
+- Zero executor errors.
+- Zero remaining active or waiting executions.
+- Successful container cleanup.
+
+### Limitations
+
+Pool concurrency is process-local. Actual Docker cancellation recovery, daemon failure handling and hostile-code isolation require further verification.
+
+### Next Step
+
+Introduce asynchronous tool execution in the tool registry and integrate the sandbox pool with AsyncHarness.
