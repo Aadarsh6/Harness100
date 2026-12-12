@@ -15,49 +15,136 @@ class ExecutionResult:
     exit_code: int | None
     container_name: str
 
+class OutputLimitExceeded(Exception):
+
+    def __init__(self, stdout, stderr):
+
+        super().__init__("Output limit exceeded")
+
+        self.stdout = stdout
+        self.stderr = stderr
+
+
 
 class AsyncDockerExecutor:
 
     IMAGE = "python:3.13-slim"
+    MAX_OUTPUT_BYTES = 64 * 1024
+    CHUNK_SIZE = 4096
 
-    async def _docker(self, *args, timeout=15):
+
+    async def _run_command(self, *args, timeout=15):
 
         process = await asyncio.create_subprocess_exec(
-            "docker",
             *args,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
+            stderr=asyncio.subprocess.PIPE,
+            limit=self.CHUNK_SIZE
         )
 
-        communication = asyncio.create_task(
-            process.communicate()
+        stdout_buffer = bytearray()
+        stderr_buffer = bytearray()
+
+        limit_exceeded = False
+
+        def stop_process():
+
+            if process.returncode is None:
+
+                try:
+                    process.kill()
+
+                except ProcessLookupError:
+                    pass
+
+        async def read_stream(stream, buffer):
+
+            nonlocal limit_exceeded
+
+            while True:
+
+                chunk = await stream.read( 
+                    #!We read up to 4,096 bytes at a time.
+                    self.CHUNK_SIZE
+                )
+
+                if not chunk:
+                    break
+
+                # Shared output budget
+
+                remaining = (
+                    self.MAX_OUTPUT_BYTES
+                    - len(stdout_buffer)
+                    - len(stderr_buffer)
+                )
+
+                buffer.extend(
+                    chunk[:remaining]
+                )
+
+                if len(chunk) > remaining:
+
+                    if not limit_exceeded:
+
+                        limit_exceeded = True
+
+                        stop_process()
+
+        communication = asyncio.gather(
+            read_stream(
+                process.stdout,
+                stdout_buffer
+            ),
+            read_stream(
+                process.stderr,
+                stderr_buffer
+            ),
+            process.wait()
         )
 
         try:
 
-            stdout, stderr = await asyncio.wait_for(
+            await asyncio.wait_for(
                 asyncio.shield(communication),
                 timeout=timeout
             )
 
         except (TimeoutError, asyncio.CancelledError):
 
-            if process.returncode is None:
-
-                try:
-                    process.kill()
-                except ProcessLookupError:
-                    pass
+            stop_process()
 
             await communication
 
             raise
 
-        return (
-            process.returncode,
-            stdout.decode("utf-8", errors="replace"),
-            stderr.decode("utf-8", errors="replace")
+        stdout = stdout_buffer.decode(
+            "utf-8",
+            errors="replace"
         )
+
+        stderr = stderr_buffer.decode(
+            "utf-8",
+            errors="replace"
+        )
+
+        if limit_exceeded:
+
+            raise OutputLimitExceeded(
+                stdout,
+                stderr
+            )
+
+        return process.returncode, stdout, stderr
+
+    async def _docker(self, *args, timeout=15):
+
+        return await self._run_command(
+            "docker",
+            *args,
+            timeout=timeout
+        )
+
 
     async def execute(self, code, timeout=5):
 
@@ -105,14 +192,22 @@ class AsyncDockerExecutor:
 
             try:
 
-                start_code, stdout, stderr = await self._docker(
-                    "start", "--attach", name,
-                    timeout=timeout
+                start_code, stdout, stderr = (
+                    await self._docker(
+                        "start", "--attach", name,
+                        timeout=timeout
+                    )
                 )
 
-                print("[DOCKER] Start exit code:", start_code)
-                print("[DOCKER] STDOUT:", repr(stdout))
-                print("[DOCKER] STDERR:", repr(stderr))
+            except OutputLimitExceeded as error:
+
+                return ExecutionResult(
+                    status="output_limit",
+                    stdout=error.stdout,
+                    stderr=error.stderr,
+                    exit_code=None,
+                    container_name=name
+                )
 
             except TimeoutError:
 
@@ -123,6 +218,7 @@ class AsyncDockerExecutor:
                     exit_code=None,
                     container_name=name
                 )
+
 
             # 3. Inspect actual container exit status
 
