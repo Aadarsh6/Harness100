@@ -1883,3 +1883,32 @@ Recovery was manually triggered following cooperative interruption. Automatic jo
 ### Next Step
 
 Implement the automatic worker consumption and recovery loop.
+
+
+## 2026-12-13 — Automatic Worker Consumption and Recovery
+
+### Implementation
+
+- Implemented continuous worker consumption loop.
+- Integrated automatic pending-job reclamation.
+- Added error backoff and graceful shutdown.
+- Combined new-job execution and recovery within the same worker lifecycle.
+
+### Verified Results
+
+- Interrupted session automatically discovered and recovered.
+- Recovery observation duration: 200.78 ms.
+- Zero repeated Docker computations during recovery.
+- New session automatically consumed following recovery.
+- Worker remained operational after recovery.
+- Zero remaining pending jobs or execution leases.
+- Graceful worker shutdown successful.
+- All 171 automated tests passed.
+
+### Limitations
+
+The original execution was interrupted cooperatively, allowing its lease to be released. Automatic recovery after abrupt process termination remains unverified.
+
+### Next Step
+
+Verify automatic cross-process recovery following forced worker termination and Redis lease expiration.
