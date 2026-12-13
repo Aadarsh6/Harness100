@@ -1725,3 +1725,32 @@ Complete lease management, ownership-safe renewal, fencing and Redis crash durab
 ### Next Step
 
 Redis Streams, consumer groups, acknowledgments and job reclamation.
+
+## 2026-12-13 — Redis Streams and Reliable Job Delivery
+
+### Implementation
+
+- Introduced Redis Streams and consumer groups.
+- Implemented acknowledgment-based job delivery.
+- Inspected the Pending Entries List (PEL).
+- Implemented idle pending-message reclamation using XAUTOCLAIM.
+
+### Verified Results
+
+- Three jobs published and acknowledged.
+- Unacknowledged job preserved after simulated consumer interruption.
+- Pending job successfully reclaimed by another consumer.
+- Duplicate delivery independently observed.
+- Consumer ownership transferred successfully.
+- Zero remaining pending jobs.
+- Stream history preserved after acknowledgment.
+- Demonstration stream cleaned up.
+- All 171 automated tests passed.
+
+### Limitations
+
+Consumer interruption was simulated. Pending-message reclamation does not yet establish safe execution ownership or automatic worker-crash recovery.
+
+### Next Step
+
+Implement a reusable RedisJobQueue abstraction.
