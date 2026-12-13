@@ -2066,3 +2066,14 @@ Next: Multi-provider API integration with Groq fallback.
 Pending: Confirm completed Groq execution and HTTP-level failover.
 
 Next: Session listing, filtering and pagination.
+
+## 2026-12-13 — Session Listing and Cursor Pagination
+
+- Implemented session summaries without retrieving full message histories.
+- Added status filtering and bounded page sizes.
+- Implemented cursor pagination using creation timestamps and UUID tie-breakers.
+- Verified first-page and subsequent-page retrieval.
+- Verified invalid filter and page-size rejection.
+- All 179 automated tests passed.
+
+Next: Durable session cancellation and active execution interruption.
