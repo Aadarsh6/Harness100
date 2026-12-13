@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -40,3 +41,51 @@ class SessionCreated(BaseModel):
         "published",
         "publication_pending"
     ]
+
+
+SessionStatus = Literal[
+    "queued",
+    "running",
+    "completed",
+    "failed",
+    "cancelled"
+]
+
+
+class SessionSummary(BaseModel):
+
+    session_id: UUID
+
+    task: str
+
+    status: SessionStatus
+
+    completed_steps: int
+
+    max_steps: int
+
+    provider_name: str | None
+
+    version: int
+
+    fencing_token: int
+
+    created_at: datetime
+
+    updated_at: datetime
+
+
+class SessionCursor(BaseModel):
+
+    created_at: datetime
+
+    session_id: UUID
+
+
+class SessionPage(BaseModel):
+
+    items: list[SessionSummary]
+
+    has_more: bool
+
+    next_cursor: SessionCursor | None
