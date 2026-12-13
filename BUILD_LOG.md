@@ -2131,3 +2131,17 @@ Next: Session inspection and execution history visualization.
 - Cancellation state displayed correctly in the session inspector.
 
 Next: Provider and infrastructure observability dashboard.
+
+## 2026-12-13 — Infrastructure Observability Dashboard
+
+- Integrated Recharts for provider and infrastructure visualization.
+- Visualized provider latency, token consumption and request outcomes.
+- Added sandbox utilization, worker availability and Redis delivery metrics.
+- Observed 22 successful Gemini requests with zero failures or retries.
+- Observed 18 successful Docker executions.
+- Recorded 7536 reported tokens and 734.62 ms average provider latency.
+- Production build passed in 1.50 seconds.
+- ESLint passed.
+- Gzipped JavaScript bundle: 85.19 KB.
+
+Next: Integrated 100-session benchmarking and fault-injection experiments.
