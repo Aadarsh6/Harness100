@@ -1,4 +1,3 @@
-
 import {
   X,
   Bot,
@@ -8,7 +7,10 @@ import {
   Terminal,
 } from "lucide-react";
 
-import { useSession } from "../hooks/useRuntime";
+import {
+  useSession,
+  useCancelSession,
+} from "../hooks/useRuntime";
 
 
 function parseJSON(value) {
@@ -211,6 +213,22 @@ export default function SessionDetails({
 
   const session = query.data;
 
+  const cancelSession = useCancelSession();
+
+  const canCancel = ["queued", "running"].includes(
+    session?.status
+  );
+
+  function handleCancel() {
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this session?"
+    );
+
+    if (confirmed) {
+      cancelSession.mutate(sessionId);
+    }
+  }
+
   return (
     <section className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/30 p-6">
 
@@ -268,6 +286,33 @@ export default function SessionDetails({
             </p>
 
           </div>
+
+          {canCancel && (
+            <button
+              onClick={handleCancel}
+              disabled={
+                cancelSession.isPending ||
+                cancelSession.isSuccess
+              }
+              className="mt-4 rounded-lg border border-red-900 bg-red-950/30 px-4 py-2 text-sm text-red-400 hover:bg-red-950 disabled:opacity-50"
+            >
+              {cancelSession.isPending
+                ? "Cancelling..."
+                : "Cancel execution"}
+            </button>
+          )}
+
+          {cancelSession.isError && (
+            <p className="mt-3 text-sm text-red-400">
+              {cancelSession.error.message}
+            </p>
+          )}
+
+          {cancelSession.isSuccess && (
+            <p className="mt-3 text-sm text-amber-400">
+              Cancellation committed. Execution cleanup may still be in progress.
+            </p>
+          )}
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 
