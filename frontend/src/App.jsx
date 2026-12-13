@@ -1,4 +1,4 @@
-
+import InfrastructureMetrics from "./components/InfrastructureMetrics";
 import { useState } from "react";
 
 import {
@@ -128,6 +128,23 @@ export default function App() {
 
           </div>
         )}
+
+        <InfrastructureMetrics metrics={metrics} />
+
+<SessionForm />
+
+<SessionsTable
+  selectedSessionId={selectedSessionId}
+  onSelect={setSelectedSessionId}
+/>
+
+{selectedSessionId && (
+  <SessionDetails
+    key={selectedSessionId}
+    sessionId={selectedSessionId}
+    onClose={() => setSelectedSessionId(null)}
+  />
+)}
 
         {/* Agent submission */}
 
