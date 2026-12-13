@@ -1970,3 +1970,36 @@ Periodic reconciliation, stream retention and index cleanup remain pending. Redi
 ### Next Step
 
 Implement periodic reconciliation and coordination integration tests before closing Phase 6.
+
+
+## 2026-12-13 — Phase 6 Complete: Distributed Worker Coordination
+
+### Implementation
+
+- Redis Streams and consumer groups.
+- Reliable job delivery and acknowledgment.
+- Execution leases and automatic heartbeats.
+- Ownership-safe Redis Lua operations.
+- PostgreSQL fencing tokens.
+- Persistent worker execution.
+- Automatic process-crash recovery.
+- Idempotent job publication.
+- Periodic queue reconciliation.
+
+### Verification
+
+- Eight new coordination integration tests passed.
+- Full regression suite passed.
+- Verified recovery following actual worker process termination.
+- Verified acknowledgment failure handling without repeated agent execution.
+- Verified automatic repair of missing Redis jobs.
+
+### Remaining Limitations
+
+- No exactly-once guarantee for external tool side effects.
+- Resource limits remain process-local.
+- Infrastructure high availability and orphaned sandbox recovery remain future improvements.
+
+### Next Phase
+
+Phase 7 — Runtime service, FastAPI backend and React dashboard.
