@@ -1941,3 +1941,32 @@ The LLM provider was simulated. The crash occurred after a committed checkpoint 
 ### Next Step
 
 Implement queue and database reconciliation.
+
+
+## 2026-12-13 — Queue and Database Reconciliation
+
+### Implementation
+
+- Introduced QueueReconciler.
+- Implemented idempotent job publication using Redis Lua scripting.
+- Added a Redis hash index for session-to-message mapping.
+- Implemented keyset pagination for recoverable PostgreSQL sessions.
+
+### Verified Results
+
+- Missing jobs repaired successfully.
+- Concurrent reconciliation avoided duplicate publication.
+- Deleted stream entries restored.
+- Managed running sessions recovered.
+- Terminal and unmanaged legacy sessions excluded.
+- Deleted Redis stream and consumer group restored.
+- Repaired jobs successfully delivered.
+- All 171 automated tests passed.
+
+### Limitations
+
+Periodic reconciliation, stream retention and index cleanup remain pending. Redis and PostgreSQL consistency is eventual rather than atomic.
+
+### Next Step
+
+Implement periodic reconciliation and coordination integration tests before closing Phase 6.
