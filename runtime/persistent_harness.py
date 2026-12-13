@@ -141,6 +141,36 @@ class PersistentAsyncHarness(AsyncHarness):
             verifier
         )
 
+    
+    async def run_claimed_session(
+        self,
+        session,
+        verifier=None
+    ):
+
+        if self._used:
+            raise RuntimeError("Harness already used")
+
+        if session["status"] != "running":
+            raise ValueError("Session is not running")
+
+        if session["fencing_token"] < 1:
+            raise ValueError("Fenced ownership required")
+
+        if (
+            session["provider_name"]
+            != self.provider.active_provider
+        ):
+            raise ValueError("Provider affinity mismatch")
+
+        self._used = True
+
+        return await self._run_committed(
+            session,
+            verifier
+        )
+
+
     async def _run_committed(
         self,
         session,
@@ -152,6 +182,8 @@ class PersistentAsyncHarness(AsyncHarness):
         messages = session["messages"]
 
         version = session["version"]
+
+        fencing_token = session["fencing_token"]
 
         max_steps = session["max_steps"]
 
@@ -178,7 +210,8 @@ class PersistentAsyncHarness(AsyncHarness):
                     session_id=session_id,
                     expected_version=version,
                     completed_steps=step - 1,
-                    error_code=error.code
+                    error_code=error.code,
+                    fencing_token=fencing_token
                 )
 
                 return failed["result"]
@@ -249,7 +282,8 @@ class PersistentAsyncHarness(AsyncHarness):
                 messages=messages,
                 completed_steps=step,
                 provider_name=provider_name,
-                result=result
+                result=result,
+                fencing_token=fencing_token
             )
 
             # Always use latest committed version
