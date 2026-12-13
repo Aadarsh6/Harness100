@@ -265,6 +265,82 @@ class PersistentWorker:
             print(f"[WORKER] {self.worker_id} stopped")
 
 
+    async def _run_cancellable(self, harness, claimed):
+
+        async def monitor():
+
+            while True:
+
+                stored = await self.repository.get_session(
+                    claimed["session_id"]
+                )
+
+                if stored is None:
+
+                    raise SessionConflictError(
+                        "Session no longer exists"
+                    )
+
+                if stored["status"] == "cancelled":
+
+                    print("[WORKER] Cancellation detected")
+
+                    return
+
+                if (
+                    stored["fencing_token"]
+                    != claimed["fencing_token"]
+                ):
+
+                    raise SessionConflictError(
+                        "Execution ownership changed"
+                    )
+
+                await asyncio.sleep(0.5)
+
+        execution_task = asyncio.create_task(
+            harness.run_claimed_session(
+                claimed,
+                verifier=self.verifier
+            )
+        )
+
+        monitor_task = asyncio.create_task(
+            monitor()
+        )
+
+        try:
+
+            done, _ = await asyncio.wait(
+                {execution_task, monitor_task},
+                return_when=asyncio.FIRST_COMPLETED
+            )
+
+            if monitor_task in done:
+
+                await monitor_task
+
+                return None
+
+            return await execution_task
+
+        finally:
+
+            for task in (
+                execution_task,
+                monitor_task
+            ):
+
+                if not task.done():
+                    task.cancel()
+
+            await asyncio.gather(
+                execution_task,
+                monitor_task,
+                return_exceptions=True
+            )
+
+
     async def process(self, job):
 
         # 1. Acquire Redis execution lease
