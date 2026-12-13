@@ -25,7 +25,9 @@ from gateway.async_gateway import AsyncLLMGateway
 
 from runtime.worker import PersistentWorker
 from runtime.tools import ToolRegistry
-
+from runtime.service import HarnessRuntime
+from sandbox.pool import AsyncSandboxPool
+from persistence.session_repository import SessionConflictError
 
 pytestmark = [
     pytest.mark.asyncio,
@@ -677,3 +679,246 @@ async def test_acknowledgment_failure(monkeypatch):
         assert (
             await queue.snapshot()
         )["pending_jobs"] == 0
+
+
+class BlockingProvider(AsyncBaseProvider):
+
+    def __init__(self):
+
+        self.started = asyncio.Event()
+        self.cancelled = asyncio.Event()
+
+    async def complete(self, messages, tools):
+
+        self.started.set()
+
+        try:
+
+            await asyncio.Event().wait()
+
+        except asyncio.CancelledError:
+
+            self.cancelled.set()
+
+            raise
+
+
+def create_cancellation_runtime(
+    repository,
+    queue,
+    leases,
+    provider
+):
+
+    gateways = {
+        "simulated": AsyncLLMGateway(
+            provider=provider
+        )
+    }
+
+    runtime = HarnessRuntime(
+        repository=repository,
+        queue=queue,
+        lease_manager=leases,
+        gateways=gateways,
+        sandbox_pool=AsyncSandboxPool(),
+        registry_factory=ToolRegistry
+    )
+
+    worker = PersistentWorker(
+        worker_id="cancellation-test-worker",
+        repository=repository,
+        queue=queue,
+        lease_manager=leases,
+        gateways=gateways,
+        registry_factory=ToolRegistry
+    )
+
+    return runtime, worker
+
+
+# 1. Cancel a queued session
+
+async def test_cancel_queued_session():
+
+    async with database_case() as context:
+
+        repository, queue, leases, create = context
+
+        provider = CountingProvider()
+
+        runtime, worker = create_cancellation_runtime(
+            repository,
+            queue,
+            leases,
+            provider
+        )
+
+        session = await create()
+
+        session_id = session["session_id"]
+
+        await queue.publish_once(session_id)
+
+        cancelled = await runtime.cancel_session(
+            session_id
+        )
+
+        assert cancelled["status"] == "cancelled"
+
+        # Repeated cancellation is idempotent
+
+        repeated = await runtime.cancel_session(
+            session_id
+        )
+
+        assert repeated == cancelled
+
+        jobs = await queue.receive(
+            worker.worker_id,
+            block_ms=0
+        )
+
+        assert len(jobs) == 1
+
+        assert await worker.process(
+            jobs[0]
+        ) == "acknowledged"
+
+        assert provider.calls == 0
+
+        assert (
+            await queue.snapshot()
+        )["pending_jobs"] == 0
+
+
+# 2. Cancel a running session
+
+async def test_cancel_running_session():
+
+    async with database_case() as context:
+
+        repository, queue, leases, create = context
+
+        provider = BlockingProvider()
+
+        runtime, worker = create_cancellation_runtime(
+            repository,
+            queue,
+            leases,
+            provider
+        )
+
+        session = await create()
+
+        session_id = session["session_id"]
+
+        await queue.publish_once(session_id)
+
+        jobs = await queue.receive(
+            worker.worker_id,
+            block_ms=0
+        )
+
+        assert len(jobs) == 1
+
+        task = asyncio.create_task(
+            worker.process(jobs[0])
+        )
+
+        try:
+
+            await asyncio.wait_for(
+                provider.started.wait(),
+                timeout=10
+            )
+
+            running = await repository.get_session(
+                session_id
+            )
+
+            assert running["status"] == "running"
+
+            cancelled = await runtime.cancel_session(
+                session_id
+            )
+
+            assert cancelled["status"] == "cancelled"
+
+            outcome = await asyncio.wait_for(
+                task,
+                timeout=10
+            )
+
+            assert outcome == "acknowledged"
+
+            assert provider.cancelled.is_set()
+
+            assert await repository.get_session(
+                session_id
+            ) == cancelled
+
+            assert (
+                await queue.snapshot()
+            )["pending_jobs"] == 0
+
+        finally:
+
+            if not task.done():
+                task.cancel()
+
+            await asyncio.gather(
+                task,
+                return_exceptions=True
+            )
+
+
+# 3. Completed sessions cannot be cancelled
+
+async def test_cancel_completed_session():
+
+    async with database_case() as context:
+
+        repository, queue, leases, create = context
+
+        provider = CountingProvider()
+
+        runtime, worker = create_cancellation_runtime(
+            repository,
+            queue,
+            leases,
+            provider
+        )
+
+        session = await create()
+
+        session_id = session["session_id"]
+
+        await queue.publish_once(session_id)
+
+        jobs = await queue.receive(
+            worker.worker_id,
+            block_ms=0
+        )
+
+        assert len(jobs) == 1
+
+        assert await worker.process(
+            jobs[0]
+        ) == "acknowledged"
+
+        completed = await repository.get_session(
+            session_id
+        )
+
+        assert completed["status"] == "completed"
+
+        with pytest.raises(SessionConflictError):
+
+            await runtime.cancel_session(
+                session_id
+            )
+
+        assert await repository.get_session(
+            session_id
+        ) == completed
