@@ -2036,3 +2036,17 @@ Next: Session submission and retrieval endpoints with Pydantic validation.## 202
 - Verified graceful shutdown of runtime services and HTTP server.
 
 Next: Session submission and retrieval endpoints with Pydantic validation.
+
+## 2026-12-13 — Live LLM Execution Through HTTP
+
+- Integrated general task submission with FastAPI and Pydantic validation.
+- Verified session submission and retrieval using the simulated provider.
+- Integrated the real Gemini provider into the shared runtime lifecycle.
+- Successfully submitted a live agent task through HTTP.
+- Gemini requested the calculate_sum tool with input 200.
+- Docker returned the correct result of 20100.
+- Two execution checkpoints committed successfully.
+- Competing worker acquisition rejected.
+- Session completed and Redis job acknowledged.
+
+Next: Multi-provider API integration with Groq fallback.
