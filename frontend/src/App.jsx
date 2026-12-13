@@ -145,28 +145,6 @@ export default function App() {
     onClose={() => setSelectedSessionId(null)}
   />
 )}
-
-        {/* Agent submission */}
-
-        <SessionForm />
-
-        {/* Session listing, filtering and pagination */}
-
-        <SessionsTable
-          selectedSessionId={selectedSessionId}
-          onSelect={setSelectedSessionId}
-        />
-
-        {/* Selected session inspector */}
-
-        {selectedSessionId && (
-          <SessionDetails
-            key={selectedSessionId}
-            sessionId={selectedSessionId}
-            onClose={() => setSelectedSessionId(null)}
-          />
-        )}
-
       </main>
 
     </div>
