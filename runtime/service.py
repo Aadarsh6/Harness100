@@ -6,7 +6,7 @@ from redis.exceptions import RedisError
 
 from coordination.reconciler import QueueReconciler
 from runtime.worker import PersistentWorker
-
+from persistence.session_repository import SessionConflictError
 
 class HarnessRuntime:
 
@@ -194,6 +194,45 @@ class HarnessRuntime:
             before_session_id=before_session_id
         )
 
+
+    async def cancel_session(self, session_id):
+
+        for _ in range(3):
+
+            session = await self.repository.get_session(
+                session_id
+            )
+
+            if session is None:
+                return None
+
+            # Repeated cancellation is safe
+
+            if session["status"] == "cancelled":
+                return session
+
+            if session["status"] in {"completed", "failed"}:
+
+                raise SessionConflictError(
+                    "Session is already terminal"
+                )
+
+            try:
+
+                return await self.repository.cancel_session(
+                    session_id=session_id,
+                    expected_version=session["version"]
+                )
+
+            except SessionConflictError:
+
+                # A checkpoint may have changed the version.
+                # Read the latest state and retry.
+                continue
+
+        raise SessionConflictError(
+            "Session changed during cancellation"
+        )
 
     async def close(self, timeout=15):
 
