@@ -53,6 +53,7 @@ from api.schemas import (
     SessionPage
 )
 from persistence.session_repository import SessionConflictError
+from fastapi import APIRouter
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -169,7 +170,7 @@ async def lifespan(app: FastAPI):
 
 
 
-app = FastAPI(
+router = APIRouter(
     title="Harness100",
     description="Fault-tolerant AI Agent Runtime",
     version="0.1.0",
@@ -177,7 +178,7 @@ app = FastAPI(
 )
 
 
-@app.get(
+@router.get(
     "/sessions",
     response_model=SessionPage
 )
@@ -230,7 +231,7 @@ async def list_sessions(
     )
 
 
-@app.post("/sessions/{session_id}/cancel")
+@router.post("/sessions/{session_id}/cancel")
 async def cancel_session(
     session_id: UUID,
     request: Request
@@ -265,7 +266,7 @@ async def cancel_session(
     }
 
 
-@app.post(
+@router.post(
     "/sessions",
     response_model=SessionCreated,
     status_code=status.HTTP_202_ACCEPTED
@@ -293,7 +294,7 @@ async def create_session(
     )
 
 
-@app.get("/sessions/{session_id}")
+@router.get("/sessions/{session_id}")
 async def get_session(
     session_id: UUID,
     request: Request
@@ -314,7 +315,7 @@ async def get_session(
 
     return session
 
-@app.get("/health")
+@router.get("/health")
 async def health():
 
     return {
@@ -323,9 +324,26 @@ async def health():
     }
 
 
-@app.get("/metrics")
+@router.get("/metrics")
 async def metrics(request: Request):
 
     runtime = request.app.state.runtime
 
     return await runtime.snapshot()
+
+
+def create_app(lifespan_handler=lifespan):
+
+    application = FastAPI(
+        title="Harness100",
+        description="Fault-tolerant AI Agent Runtime",
+        version="0.1.0",
+        lifespan=lifespan_handler
+    )
+
+    application.include_router(router)
+
+    return application
+
+
+app = create_app()
