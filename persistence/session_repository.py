@@ -128,6 +128,51 @@ class SessionRepository:
 
 
 
+    async def claim_execution(
+        self,
+        session_id,
+        expected_version
+    ):
+
+        if (
+            type(expected_version) is not int
+            or expected_version < 0
+        ):
+            raise ValueError("Invalid session version")
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            row = await connection.fetchrow(
+                """
+                UPDATE sessions
+
+                SET status = 'running',
+                    fencing_token = fencing_token + 1,
+                    version = version + 1,
+                    updated_at = NOW()
+
+                WHERE session_id = $1
+                AND version = $2
+                AND status IN ('queued', 'running')
+                AND completed_steps < max_steps
+
+                RETURNING *
+                """,
+                session_id,
+                expected_version
+            )
+
+        if row is None:
+
+            raise SessionConflictError(
+                "Execution ownership claim rejected"
+            )
+
+        return self._decode_session(row)
+
+
 
 
     async def fail_provider(
