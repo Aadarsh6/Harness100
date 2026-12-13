@@ -6,17 +6,25 @@ from pydantic import BaseModel, Field, ConfigDict
 
 class SessionCreate(BaseModel):
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
 
-    task: Literal["Calculate sum from 0 to 100"]
+    task: str = Field(
+        min_length=1,
+        max_length=10000
+    )
 
-    instructions: Literal["Use calculate_sum tool"] = (
-        "Use calculate_sum tool"
+    instructions: str = Field(
+        default="Use available tools when needed.",
+        min_length=1,
+        max_length=5000
     )
 
     max_steps: int = Field(
         default=10,
-        ge=2,
+        ge=1,
         le=20,
         strict=True
     )
