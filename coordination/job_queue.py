@@ -20,6 +20,56 @@ class ReclaimBatch:
     deleted_ids: list[str]
 
 
+PUBLISH_ONCE_SCRIPT = """
+local existing = redis.call(
+    "HGET", KEYS[2], ARGV[1]
+)
+
+if existing then
+
+    local entries = redis.call(
+        "XRANGE", KEYS[1], existing, existing
+    )
+
+    if #entries > 0 then
+
+        local fields = entries[1][2]
+
+        for i = 1, #fields, 2 do
+
+            if fields[i] == "session_id"
+                and fields[i + 1] == ARGV[1] then
+
+                return {existing, 0}
+
+            end
+
+        end
+
+    end
+
+end
+
+local message_id = redis.call(
+    "XADD",
+    KEYS[1],
+    "*",
+    "session_id",
+    ARGV[1]
+)
+
+redis.call(
+    "HSET",
+    KEYS[2],
+    ARGV[1],
+    message_id
+)
+
+return {message_id, 1}
+"""
+
+
+
 class RedisJobQueue:
 
     def __init__(
@@ -32,6 +82,7 @@ class RedisJobQueue:
         self.client = client
         self.stream = stream
         self.group = group
+        self.index_key = f"{self.stream}:index"
 
     async def initialize(self):
 
@@ -67,6 +118,23 @@ class RedisJobQueue:
                 "session_id": str(session_id)
             }
         )
+
+
+    async def publish_once(self, session_id):
+
+        session_id = UUID(str(session_id))
+
+        message_id, created = await self.client.eval(
+            PUBLISH_ONCE_SCRIPT,
+            2,
+            self.stream,
+            self.index_key,
+            str(session_id)
+        )
+
+        return message_id, bool(created)
+
+
 
     async def receive(
         self,
