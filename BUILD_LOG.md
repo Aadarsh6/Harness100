@@ -2077,3 +2077,17 @@ Next: Session listing, filtering and pagination.
 - All 179 automated tests passed.
 
 Next: Durable session cancellation and active execution interruption.
+
+## 2026-12-13 — Durable Session Cancellation
+
+- Implemented session cancellation through the runtime service and HTTP API.
+- Added PostgreSQL cancellation monitoring.
+- Implemented cooperative execution interruption.
+- Added optimistic concurrency conflict handling.
+- Verified queued and running session cancellation.
+- Verified idempotent repeated cancellation.
+- Verified completed-session protection and HTTP 409 response.
+- Three new cancellation tests passed.
+- Full regression suite: 182 passing tests.
+
+Next: Automated HTTP API testing.
