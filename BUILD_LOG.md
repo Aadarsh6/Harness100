@@ -1912,3 +1912,32 @@ The original execution was interrupted cooperatively, allowing its lease to be r
 ### Next Step
 
 Verify automatic cross-process recovery following forced worker termination and Redis lease expiration.
+
+## 2026-12-13 — Automatic Cross-Process Crash Recovery
+
+### Verified Results
+
+- Original worker PID: 3520.
+- Original worker forcibly terminated with exit code 1.
+- Recovery worker PID: 16820.
+- Recovery worker completed with exit code 0.
+- Original lease survived abrupt termination.
+- Remaining lease TTL before crash: 7466 ms.
+- Automatic recovery worker correctly rejected acquisition attempts while the original lease remained valid.
+- Ownership generation advanced from fencing token 1 to 2.
+- Execution resumed from the last committed checkpoint.
+- Zero repeated Docker executions.
+- One successful simulated provider request during recovery.
+- Final session version: 4.
+- Final result verified: 5050.
+- Crash-to-recovery-worker-exit duration: 8.34 seconds.
+- Zero remaining pending jobs or execution leases.
+- All 171 automated tests passed.
+
+### Limitations
+
+The LLM provider was simulated. The crash occurred after a committed checkpoint and completed Docker execution. External side-effect idempotency, orphaned sandbox recovery and infrastructure-failure reconciliation remain separate concerns.
+
+### Next Step
+
+Implement queue and database reconciliation.
