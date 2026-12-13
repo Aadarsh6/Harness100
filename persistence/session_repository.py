@@ -128,6 +128,92 @@ class SessionRepository:
         return self._decode_session(row)
 
 
+    async def list_sessions(
+        self,
+        session_status=None,
+        limit=20,
+        before_created_at=None,
+        before_session_id=None
+    ):
+
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Invalid page limit")
+
+        if (
+            (before_created_at is None)
+            != (before_session_id is None)
+        ):
+            raise ValueError("Incomplete pagination cursor")
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            rows = await connection.fetch(
+                """
+                SELECT
+                    session_id,
+                    task,
+                    status,
+                    completed_steps,
+                    max_steps,
+                    provider_name,
+                    version,
+                    fencing_token,
+                    created_at,
+                    updated_at
+
+                FROM sessions
+
+                WHERE (
+                    $1::text IS NULL
+                    OR status = $1
+                )
+
+                AND (
+                    $2::timestamptz IS NULL
+
+                    OR (created_at, session_id)
+                    < ($2::timestamptz, $3::uuid)
+                )
+
+                ORDER BY
+                    created_at DESC,
+                    session_id DESC
+
+                LIMIT $4
+                """,
+                session_status,
+                before_created_at,
+                before_session_id,
+                limit + 1
+            )
+
+        has_more = len(rows) > limit
+
+        items = [
+            dict(row)
+            for row in rows[:limit]
+        ]
+
+        next_cursor = None
+
+        if has_more:
+
+            last = items[-1]
+
+            next_cursor = {
+                "created_at": last["created_at"],
+                "session_id": last["session_id"]
+            }
+
+        return {
+            "items": items,
+            "has_more": has_more,
+            "next_cursor": next_cursor
+        }
+
+
 
     async def list_recoverable_session_ids(
         self,
