@@ -45,6 +45,13 @@ from gateway.providers.async_groq_provider import (
     AsyncGroqProvider
 )
 
+from datetime import datetime
+from fastapi import Query
+
+from api.schemas import (
+    SessionStatus,
+    SessionPage
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -167,6 +174,59 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
+
+
+@app.get(
+    "/sessions",
+    response_model=SessionPage
+)
+async def list_sessions(
+    request: Request,
+
+    session_status: SessionStatus | None = Query(
+        default=None,
+        alias="status"
+    ),
+
+    limit: int = Query(
+        default=20,
+        ge=1,
+        le=100
+    ),
+
+    before_created_at: datetime | None = None,
+
+    before_session_id: UUID | None = None
+):
+
+    if (
+        (before_created_at is None)
+        != (before_session_id is None)
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail="Both cursor fields are required"
+        )
+
+    if (
+        before_created_at is not None
+        and before_created_at.utcoffset() is None
+    ):
+
+        raise HTTPException(
+            status_code=422,
+            detail="Cursor timestamp requires a timezone"
+        )
+
+    runtime = request.app.state.runtime
+
+    return await runtime.list_sessions(
+        session_status=session_status,
+        limit=limit,
+        before_created_at=before_created_at,
+        before_session_id=before_session_id
+    )
 
 @app.post(
     "/sessions",
