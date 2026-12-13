@@ -170,12 +170,7 @@ async def lifespan(app: FastAPI):
 
 
 
-router = APIRouter(
-    title="Harness100",
-    description="Fault-tolerant AI Agent Runtime",
-    version="0.1.0",
-    lifespan=lifespan
-)
+router = APIRouter()
 
 
 @router.get(
