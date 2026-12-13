@@ -1777,3 +1777,26 @@ Implement a reusable RedisJobQueue abstraction.
 ### Next Step
 
 Implement expiring execution leases, ownership-safe renewal and release.
+
+## 2026-12-13 — Redis Lease Management
+
+### Implementation
+
+- Implemented RedisLeaseManager.
+- Added atomic lease acquisition using SET NX PX.
+- Introduced unique acquisition tokens.
+- Implemented ownership-checked renewal and release using Lua scripts.
+
+### Verified Results
+
+- Exactly one worker acquired the lease during concurrent acquisition.
+- Lease TTL successfully renewed from 4406 ms to 4981 ms.
+- Expired lease acquired by a replacement worker.
+- Stale renewal and release attempts rejected.
+- Same-worker stale acquisition tokens rejected.
+- Final lease cleanup successful.
+- All 171 automated tests passed.
+
+### Next Step
+
+Implement automatic lease heartbeats and execution cancellation upon ownership loss.
