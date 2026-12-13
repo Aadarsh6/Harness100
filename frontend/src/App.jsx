@@ -1,5 +1,4 @@
 
-import { useEffect, useState } from "react";
 import {
   Terminal,
   Server,
@@ -8,7 +7,10 @@ import {
   Container,
 } from "lucide-react";
 
-import { api } from "./lib/api";
+import {
+  useMetrics,
+  useSessions,
+} from "./hooks/useRuntime";
 
 function MetricCard({ title, value, icon: Icon }) {
   return (
@@ -26,36 +28,21 @@ function MetricCard({ title, value, icon: Icon }) {
 }
 
 export default function App() {
-  const [metrics, setMetrics] = useState(null);
-  const [sessions, setSessions] = useState([]);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let active = true;
+const metricsQuery = useMetrics();
 
-    async function load() {
-      try {
-        const [runtime, page] = await Promise.all([
-          api.metrics(),
-          api.listSessions({ limit: 10 }),
-        ]);
+const sessionsQuery = useSessions({
+  limit: 10,
+});
 
-        if (!active) return;
+const metrics = metricsQuery.data ?? null;
 
-        setMetrics(runtime);
-        setSessions(page.items);
-        setError(null);
-      } catch (err) {
-        if (active) setError(err.message);
-      }
-    }
+const sessions = sessionsQuery.data?.items ?? [];
 
-    load();
-
-    return () => {
-      active = false;
-    };
-  }, []);
+const error =
+  metricsQuery.error?.message ??
+  sessionsQuery.error?.message ??
+  null;
 
   const requests = Object.values(
     metrics?.gateways ?? {}
