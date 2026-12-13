@@ -39,3 +39,25 @@ export function useCreateSession() {
     },
   });
 }
+
+export function useSession(sessionId) {
+  return useQuery({
+    queryKey: ["session", sessionId],
+
+    queryFn: () => api.getSession(sessionId),
+
+    enabled: Boolean(sessionId),
+
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+
+      if (
+        ["completed", "failed", "cancelled"].includes(status)
+      ) {
+        return false;
+      }
+
+      return 2000;
+    },
+  });
+}
