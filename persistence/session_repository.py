@@ -129,6 +129,54 @@ class SessionRepository:
 
 
 
+    async def list_recoverable_session_ids(
+        self,
+        after=None,
+        limit=100
+    ):
+
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("Invalid batch limit")
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            rows = await connection.fetch(
+                """
+                SELECT session_id
+                FROM sessions
+
+                WHERE (
+                    status = 'queued'
+                    OR (
+                        status = 'running'
+                        AND fencing_token > 0
+                    )
+                )
+
+                AND completed_steps < max_steps
+
+                AND (
+                    $1::uuid IS NULL
+                    OR session_id > $1
+                )
+
+                ORDER BY session_id
+
+                LIMIT $2
+                """,
+                after,
+                limit
+            )
+
+        return [
+            row["session_id"]
+            for row in rows
+        ]
+
+
+
     async def claim_execution(
         self,
         session_id,
