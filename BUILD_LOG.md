@@ -1629,3 +1629,41 @@ Interruption was simulated using asyncio cancellation within the same Python pro
 ### Next Step
 
 Verify recovery after forced worker-process termination.
+
+## 2026-12-13 — Actual Worker-Process Crash Recovery
+
+### Objective
+
+Verify durable agent recovery following abrupt operating-system process termination.
+
+### Verified Results
+
+- Original Python worker PID: 35160.
+- Original worker forcibly terminated with exit code 1.
+- PostgreSQL checkpoint survived process termination.
+- Independent recovery worker PID: 6748.
+- Recovery worker completed with exit code 0.
+- Execution resumed from the second agent step.
+- Original provider affinity and committed conversation history preserved.
+- Zero repeated Docker executions.
+- One successful simulated provider request during recovery.
+- Final session version: 4.
+- Final result: verified sum of 5050.
+- Total experiment duration: 7.52 seconds.
+- Demonstration record cleaned up.
+
+### Engineering Concepts
+
+- Cross-process durable execution.
+- Controlled fault injection.
+- Process orchestration.
+- Checkpoint-based recovery.
+- Crash consistency at committed recovery boundaries.
+
+### Limitations
+
+The provider was simulated. Recovery was manually orchestrated after a known committed checkpoint. Automatic dead-worker detection, orphaned sandbox recovery and uncertain tool-side effects remain pending.
+
+### Next Step
+
+Add persistence-specific automated regression tests and verify terminal failure handling before closing Phase 5.
