@@ -148,6 +148,123 @@ class PersistentWorker:
             verifier=self.verifier
         )
 
+
+    async def run_forever(
+        self,
+        stop_event,
+        reclaim_idle_ms=2000,
+        poll_interval=0.2,
+        error_backoff=1.0
+    ):
+
+        if (
+            reclaim_idle_ms < 1
+            or poll_interval <= 0
+            or error_backoff <= 0
+        ):
+            raise ValueError("Invalid worker configuration")
+
+        await self.queue.initialize()
+
+        cursor = "0-0"
+
+        print(f"[WORKER] {self.worker_id} started")
+
+        async def pause(seconds):
+
+            try:
+
+                await asyncio.wait_for(
+                    stop_event.wait(),
+                    timeout=seconds
+                )
+
+            except TimeoutError:
+                pass
+
+        try:
+
+            while not stop_event.is_set():
+
+                try:
+
+                    # 1. Scan unfinished jobs
+
+                    batch = await self.queue.reclaim(
+                        consumer=self.worker_id,
+                        min_idle_ms=reclaim_idle_ms,
+                        cursor=cursor,
+                        count=1
+                    )
+
+                    cursor = batch.next_cursor
+
+                    if batch.deleted_ids:
+
+                        print(
+                            "[WORKER] Missing stream entries:",
+                            batch.deleted_ids
+                        )
+
+                    for job in batch.jobs:
+
+                        if stop_event.is_set():
+                            break
+
+                        print(
+                            "[WORKER] Reclaimed job:",
+                            job.message_id
+                        )
+
+                        await self.process(job)
+
+                    if stop_event.is_set():
+                        break
+
+                    # 2. Receive new jobs
+
+                    jobs = await self.queue.receive(
+                        consumer=self.worker_id,
+                        count=1,
+                        block_ms=500
+                    )
+
+                    for job in jobs:
+
+                        if stop_event.is_set():
+                            break
+
+                        print(
+                            "[WORKER] Received new job:",
+                            job.message_id
+                        )
+
+                        await self.process(job)
+
+                    # Prevent excessive polling
+
+                    await pause(poll_interval)
+
+                except LeaseLostError:
+
+                    print("[WORKER] Lease lost")
+
+                    await pause(error_backoff)
+
+                except Exception as error:
+
+                    print(
+                        "[WORKER ERROR]",
+                        type(error).__name__
+                    )
+
+                    await pause(error_backoff)
+
+        finally:
+
+            print(f"[WORKER] {self.worker_id} stopped")
+
+
     async def process(self, job):
 
         # 1. Acquire Redis execution lease
