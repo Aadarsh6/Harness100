@@ -1,3 +1,25 @@
+import os
+import httpx2
+
+from dotenv import load_dotenv
+
+from openai import (
+    AsyncOpenAI,
+    DefaultAsyncHttpx2Client
+)
+
+from gateway.providers.async_openai_provider import (
+    AsyncOpenAICompatibleProvider
+)
+
+from gateway.async_rate_limiter import (
+    AsyncSlidingWindowRateLimiter
+)
+
+from gateway.rate_limiter import (
+    estimate_request_tokens
+)
+
 
 from contextlib import asynccontextmanager
 from uuid import UUID
@@ -15,24 +37,43 @@ from sandbox.pool import AsyncSandboxPool
 
 from runtime.service import HarnessRuntime
 
-from example.sandbox_harness_demo import (
-    SimulatedProvider,
-    create_registry,
-    verify
-)
+from example.sandbox_harness_demo import create_registry
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
+    load_dotenv()
+
     async with (
         database_pool() as db_pool,
-        redis_client() as redis
+        redis_client() as redis,
+
+        AsyncOpenAI(
+            api_key=os.environ["GEMINI_API_KEY"],
+            base_url=(
+                "https://generativelanguage.googleapis.com/"
+                "v1beta/openai/"
+            ),
+            max_retries=0,
+            timeout=30.0,
+
+            http_client=DefaultAsyncHttpx2Client(
+                transport=httpx2.AsyncHTTPTransport(
+                    local_address="0.0.0.0"
+                ),
+                timeout=httpx2.Timeout(
+                    30.0,
+                    connect=5.0
+                )
+            )
+        ) as gemini_client
     ):
 
         repository = SessionRepository(db_pool)
 
         queue = RedisJobQueue(redis)
+
         leases = RedisLeaseManager(redis)
 
         sandbox_pool = AsyncSandboxPool(
@@ -40,8 +81,22 @@ async def lifespan(app: FastAPI):
             max_queue_size=5
         )
 
+        provider = AsyncOpenAICompatibleProvider(
+            client=gemini_client,
+            model=os.environ["GEMINI_MODEL"]
+        )
+
+        limiter = AsyncSlidingWindowRateLimiter(
+            max_requests=2,
+            window_seconds=5,
+            max_tokens=6000
+        )
+
         gateway = AsyncLLMGateway(
-            provider=SimulatedProvider(),
+            provider=provider,
+            rate_limiter=limiter,
+            token_estimator=estimate_request_tokens,
+            reconcile_usage=True,
             max_concurrency=2
         )
 
@@ -49,12 +104,12 @@ async def lifespan(app: FastAPI):
             repository=repository,
             queue=queue,
             lease_manager=leases,
-            gateways={"simulated": gateway},
+            gateways={"gemini": gateway},
             sandbox_pool=sandbox_pool,
             registry_factory=lambda: create_registry(
                 sandbox_pool
             ),
-            verifier=verify,
+            verifier=None,
             worker_count=2
         )
 
@@ -69,6 +124,7 @@ async def lifespan(app: FastAPI):
         finally:
 
             await runtime.close()
+
 
 
 app = FastAPI(
