@@ -143,9 +143,9 @@ class PersistentWorker:
             repository=self.repository
         )
 
-        return await harness.run_claimed_session(
-            claimed,
-            verifier=self.verifier
+        return await self._run_cancellable(
+            harness,
+            claimed
         )
 
 
@@ -375,10 +375,21 @@ class PersistentWorker:
                 )
 
             except SessionConflictError:
-
-                print("[WORKER] Ownership conflict")
-
-                return "conflict"
+            
+                stored = await self.repository.get_session(
+                    job.session_id
+                )
+            
+                if (
+                    stored is None
+                    or stored["status"] not in TERMINAL_STATES
+                ):
+            
+                    print("[WORKER] Ownership conflict")
+            
+                    return "conflict"
+            
+                print("[WORKER] Session already terminal")
 
             # 3. Independently verify durable final state
 
