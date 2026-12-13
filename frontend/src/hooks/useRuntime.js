@@ -61,3 +61,27 @@ export function useSession(sessionId) {
     },
   });
 }
+
+export function useCancelSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: api.cancelSession,
+
+    onSettled: async (_, __, sessionId) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["session", sessionId],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ["sessions"],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ["metrics"],
+        }),
+      ]);
+    },
+  });
+}
