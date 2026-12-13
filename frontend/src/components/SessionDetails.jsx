@@ -56,8 +56,6 @@ function TimelineItem({ icon: Icon, title, children }) {
 
 function ExecutionTimeline({ messages }) {
 
-  let step = 0;
-
   return (
     <div className="ml-3 mt-6">
 
@@ -65,7 +63,10 @@ function ExecutionTimeline({ messages }) {
 
         if (message.role === "assistant") {
 
-          step += 1;
+          const step = messages
+            .slice(0, index + 1)
+            .filter((item) => item.role === "assistant")
+            .length;
 
           return (
             <TimelineItem

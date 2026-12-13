@@ -1,4 +1,5 @@
-
+import { useState } from "react";
+import SessionDetails from "./components/SessionDetails";
 import {
   Terminal,
   Server,
@@ -30,6 +31,9 @@ function MetricCard({ title, value, icon: Icon }) {
 }
 
 export default function App() {
+
+  const [selectedSessionId, setSelectedSessionId] =
+    useState(null);
 
 const metricsQuery = useMetrics();
 
@@ -152,8 +156,18 @@ const error =
                     className="border-t border-zinc-800"
                   >
                     <td className="p-4">
-                      {session.task}
-                    </td>
+  <button
+    onClick={() =>
+      setSelectedSessionId(session.session_id)
+    }
+    aria-expanded={
+      selectedSessionId === session.session_id
+    }
+    className="text-left hover:text-lime-400 hover:underline"
+  >
+    {session.task}
+  </button>
+</td>
 
                     <td className="p-4 text-zinc-400">
                       {session.provider_name ?? "Unassigned"}
@@ -189,6 +203,13 @@ const error =
           </div>
 
         </section>
+        {selectedSessionId && (
+  <SessionDetails
+    key={selectedSessionId}
+    sessionId={selectedSessionId}
+    onClose={() => setSelectedSessionId(null)}
+  />
+)}
       </main>
     </div>
   );
