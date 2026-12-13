@@ -127,6 +127,9 @@ class SessionRepository:
         return self._decode_session(row)
 
 
+
+
+
     async def fail_provider(
         self,
         session_id,
