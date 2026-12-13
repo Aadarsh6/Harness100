@@ -179,6 +179,22 @@ class HarnessRuntime:
             }
         }
 
+    async def list_sessions(
+        self,
+        session_status=None,
+        limit=20,
+        before_created_at=None,
+        before_session_id=None
+    ):
+
+        return await self.repository.list_sessions(
+            session_status=session_status,
+            limit=limit,
+            before_created_at=before_created_at,
+            before_session_id=before_session_id
+        )
+
+
     async def close(self, timeout=15):
 
         if self.state == "closed":
