@@ -2118,3 +2118,16 @@ Next: React dashboard and frontend integration.
 
 Next: Session inspection and execution history visualization.
 
+
+## 2026-12-13 — Frontend Session Management
+
+- Implemented session status filtering and cursor pagination controls.
+- Introduced reusable SessionsTable component.
+- Integrated session cancellation using TanStack Query mutations.
+- Implemented query invalidation following cancellation.
+- Verified frontend status filtering.
+- Verified cancellation of an active Gemini session after two committed execution steps.
+- Previously committed tool results preserved following cancellation.
+- Cancellation state displayed correctly in the session inspector.
+
+Next: Provider and infrastructure observability dashboard.

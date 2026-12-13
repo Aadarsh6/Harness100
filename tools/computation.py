@@ -1,4 +1,3 @@
-
 from dataclasses import asdict
 
 from sandbox.pool import AsyncSandboxPool
@@ -7,7 +6,6 @@ from sandbox.pool import AsyncSandboxPool
 def create_computation_tool(pool: AsyncSandboxPool):
 
     async def calculate_sum(number: int):
-
         if type(number) is not int:
             raise ValueError("Integer required")
 
