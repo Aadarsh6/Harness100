@@ -52,6 +52,7 @@ from api.schemas import (
     SessionStatus,
     SessionPage
 )
+from persistence.session_repository import SessionConflictError
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -227,6 +228,42 @@ async def list_sessions(
         before_created_at=before_created_at,
         before_session_id=before_session_id
     )
+
+
+@app.post("/sessions/{session_id}/cancel")
+async def cancel_session(
+    session_id: UUID,
+    request: Request
+):
+
+    runtime = request.app.state.runtime
+
+    try:
+
+        session = await runtime.cancel_session(
+            session_id
+        )
+
+    except SessionConflictError as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
+
+    if session is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found"
+        )
+
+    return {
+        "session_id": session["session_id"],
+        "status": session["status"],
+        "version": session["version"]
+    }
+
 
 @app.post(
     "/sessions",
