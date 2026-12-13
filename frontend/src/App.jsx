@@ -1,122 +1,206 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useEffect, useState } from "react";
+import {
+  Terminal,
+  Server,
+  Layers,
+  Activity,
+  Container,
+} from "lucide-react";
 
+import { api } from "./lib/api";
+
+function MetricCard({ title, value, icon: Icon }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+      <div className="flex items-center justify-between text-zinc-400">
+        <span className="text-sm">{title}</span>
+        <Icon size={18} />
+      </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <div className="mt-4 text-3xl font-semibold tabular-nums">
+        {value}
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default function App() {
+  const [metrics, setMetrics] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const [runtime, page] = await Promise.all([
+          api.metrics(),
+          api.listSessions({ limit: 10 }),
+        ]);
+
+        if (!active) return;
+
+        setMetrics(runtime);
+        setSessions(page.items);
+        setError(null);
+      } catch (err) {
+        if (active) setError(err.message);
+      }
+    }
+
+    load();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const requests = Object.values(
+    metrics?.gateways ?? {}
+  ).reduce(
+    (total, gateway) => total + gateway.total_attempts,
+    0
+  );
+
+  return (
+    <div className="min-h-screen">
+
+      <header className="border-b border-zinc-800 px-8 py-5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+
+          <div className="flex items-center gap-3">
+            <Terminal className="text-lime-400" />
+
+            <h1 className="text-xl font-semibold">
+              Harness100
+            </h1>
+          </div>
+
+          <span className="text-sm text-zinc-400">
+            Agent Runtime
+          </span>
+
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-8 py-10">
+
+        <h2 className="text-3xl font-semibold">
+          Runtime overview
+        </h2>
+
+        <p className="mt-2 text-zinc-500">
+          Distributed execution and infrastructure metrics
+        </p>
+
+        {error && (
+          <div className="mt-6 rounded-lg border border-red-900 p-4 text-red-400">
+            {error}
+          </div>
+        )}
+
+        {!metrics && !error && (
+          <p className="mt-8 text-zinc-500">
+            Connecting to runtime...
+          </p>
+        )}
+
+        {metrics && (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            <MetricCard
+              title="Running workers"
+              value={`${metrics.running_workers}/${metrics.configured_workers}`}
+              icon={Server}
+            />
+
+            <MetricCard
+              title="Pending jobs"
+              value={metrics.queue.pending_jobs}
+              icon={Layers}
+            />
+
+            <MetricCard
+              title="Provider requests"
+              value={requests}
+              icon={Activity}
+            />
+
+            <MetricCard
+              title="Sandbox executions"
+              value={metrics.sandbox.completed_executions}
+              icon={Container}
+            />
+
+          </div>
+        )}
+
+        <section className="mt-10">
+
+          <h2 className="mb-4 text-xl font-medium">
+            Recent sessions
+          </h2>
+
+          <div className="overflow-x-auto rounded-xl border border-zinc-800">
+
+            <table className="w-full text-left text-sm">
+
+              <thead className="bg-zinc-900 text-zinc-400">
+                <tr>
+                  <th className="p-4">Task</th>
+                  <th className="p-4">Provider</th>
+                  <th className="p-4">Status</th>
+                  <th className="p-4">Steps</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {sessions.map((session) => (
+                  <tr
+                    key={session.session_id}
+                    className="border-t border-zinc-800"
+                  >
+                    <td className="p-4">
+                      {session.task}
+                    </td>
+
+                    <td className="p-4 text-zinc-400">
+                      {session.provider_name ?? "Unassigned"}
+                    </td>
+
+                    <td className="p-4">
+                      <span className={
+                        session.status === "completed"
+                          ? "text-emerald-400"
+                          : session.status === "failed"
+                            ? "text-red-400"
+                            : "text-zinc-400"
+                      }>
+                        {session.status}
+                      </span>
+                    </td>
+
+                    <td className="p-4 tabular-nums">
+                      {session.completed_steps}/{session.max_steps}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+
+            </table>
+
+            {sessions.length === 0 && (
+              <p className="p-6 text-center text-zinc-500">
+                No sessions found
+              </p>
+            )}
+
+          </div>
+
+        </section>
+      </main>
+    </div>
+  );
+}
