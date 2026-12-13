@@ -1696,3 +1696,32 @@ Automatic dead-worker detection, distributed ownership, orphaned sandbox recover
 ### Next Phase
 
 Redis-backed scheduling, worker leases, heartbeats, fencing tokens and automatic crash recovery.
+
+
+## 2026-12-13 — Redis Infrastructure Verification
+
+### Implementation
+
+- Added Redis infrastructure using Docker Compose.
+- Configured AOF persistence and a persistent Docker volume.
+- Integrated the asynchronous Redis Python client.
+- Introduced atomic conditional key acquisition and TTL-based expiration.
+
+### Verified Results
+
+- Redis 7.4.12 connectivity successful.
+- Key-value storage verified.
+- Conflicting key acquisition rejected.
+- Key expiration observed after 5.04 seconds.
+- Expired key successfully acquired by another worker.
+- AOF enabled.
+- Demonstration keys cleaned up.
+- All 171 automated tests passed.
+
+### Limitations
+
+Complete lease management, ownership-safe renewal, fencing and Redis crash durability remain unverified.
+
+### Next Step
+
+Redis Streams, consumer groups, acknowledgments and job reclamation.
