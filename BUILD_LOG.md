@@ -2050,3 +2050,19 @@ Next: Session submission and retrieval endpoints with Pydantic validation.
 - Session completed and Redis job acknowledged.
 
 Next: Multi-provider API integration with Groq fallback.
+
+## 2026-12-13 — Live Gemini HTTP Execution and Multi-Provider Runtime
+
+- Verified real Gemini execution through FastAPI.
+- Successfully executed Docker computation with input 200 and result 20100.
+- Preserved provider-specific metadata in PostgreSQL.
+- Completed two execution steps with zero provider failures or retries.
+- Reported token usage: 311 input, 32 output, 343 total.
+- Average provider latency: 829.74 ms.
+- Database-recorded session duration: 3.27 seconds.
+- Initialized both Gemini and Groq gateways within the shared runtime.
+- All 179 automated tests passed.
+
+Pending: Confirm completed Groq execution and HTTP-level failover.
+
+Next: Session listing, filtering and pagination.
