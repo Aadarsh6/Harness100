@@ -1854,3 +1854,32 @@ Implement fencing tokens to reject stale ownership generations at the database l
 ### Next Step
 
 Integrate Redis job delivery, leases, heartbeats, fenced ownership and persistent agent execution into a unified worker.
+
+## 2026-12-13 — Persistent Worker Integration
+
+### Implementation
+
+- Integrated Redis job delivery with persistent agent execution.
+- Combined execution leases, heartbeat supervision and database fencing.
+- Implemented acknowledgment after durable terminal-state commitment.
+- Added completed-session duplicate-delivery protection.
+- Preserved compatibility with legacy persistent execution.
+
+### Verified Results
+
+- Competing worker acquisition rejected.
+- Interrupted execution preserved its committed checkpoint.
+- Unfinished job remained pending.
+- Replacement worker acquired fencing token 2.
+- Execution resumed without repeating the Docker computation.
+- Duplicate job acknowledged without re-execution.
+- Zero remaining pending jobs.
+- All 171 automated tests passed.
+
+### Limitations
+
+Recovery was manually triggered following cooperative interruption. Automatic job consumption and recovery after abrupt worker termination remain pending.
+
+### Next Step
+
+Implement the automatic worker consumption and recovery loop.
