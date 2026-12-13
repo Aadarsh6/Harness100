@@ -2117,3 +2117,4 @@ Next: React dashboard and frontend integration.
 - JavaScript bundle: 266.36 KB, 82.83 KB gzipped.
 
 Next: Session inspection and execution history visualization.
+
