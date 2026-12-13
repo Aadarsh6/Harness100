@@ -1667,3 +1667,32 @@ The provider was simulated. Recovery was manually orchestrated after a known com
 ### Next Step
 
 Add persistence-specific automated regression tests and verify terminal failure handling before closing Phase 5.
+
+## 2026-12-13 — Persistence Integration Tests and Phase 5 Completion
+
+### Implementation
+
+- Added eight PostgreSQL-backed integration tests.
+- Introduced opt-in integration testing using the RUN_DB_TESTS environment variable.
+- Preserved infrastructure-independent regression testing.
+
+### Verified Results
+
+- Full test suite: 171 passed.
+- Default test suite: 163 passed, 8 skipped.
+- Terminal session outcomes verified.
+- Execution budget exhaustion verified.
+- Provider failure before and after checkpoint creation verified.
+- Execution interruption preserves committed progress.
+
+### Phase 5 Status
+
+Durable execution and checkpoint-based cross-process recovery baseline completed.
+
+### Remaining Limitations
+
+Automatic dead-worker detection, distributed ownership, orphaned sandbox recovery and exactly-once external side effects remain unresolved.
+
+### Next Phase
+
+Redis-backed scheduling, worker leases, heartbeats, fencing tokens and automatic crash recovery.
