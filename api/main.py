@@ -39,6 +39,12 @@ from runtime.service import HarnessRuntime
 
 from example.sandbox_harness_demo import create_registry
 
+from groq import AsyncGroq
+
+from gateway.providers.async_groq_provider import (
+    AsyncGroqProvider
+)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -67,7 +73,13 @@ async def lifespan(app: FastAPI):
                     connect=5.0
                 )
             )
-        ) as gemini_client
+                ) as gemini_client,
+
+        AsyncGroq(
+            api_key=os.environ["GROQ_API_KEY"],
+            max_retries=0,
+            timeout=30.0
+        ) as groq_client
     ):
 
         repository = SessionRepository(db_pool)
@@ -100,11 +112,33 @@ async def lifespan(app: FastAPI):
             max_concurrency=2
         )
 
+        groq_provider = AsyncGroqProvider(
+            client=groq_client,
+            model=os.environ["GROQ_MODEL"]
+        )
+
+        groq_limiter = AsyncSlidingWindowRateLimiter(
+            max_requests=2,
+            window_seconds=5,
+            max_tokens=6000
+        )
+
+        groq_gateway = AsyncLLMGateway(
+            provider=groq_provider,
+            rate_limiter=groq_limiter,
+            token_estimator=estimate_request_tokens,
+            reconcile_usage=True,
+            max_concurrency=2
+        )
+
         runtime = HarnessRuntime(
             repository=repository,
             queue=queue,
             lease_manager=leases,
-            gateways={"gemini": gateway},
+            gateways={
+                "gemini": gateway,
+                "groq": groq_gateway
+            },
             sandbox_pool=sandbox_pool,
             registry_factory=lambda: create_registry(
                 sandbox_pool
