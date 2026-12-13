@@ -1,3 +1,7 @@
+import asyncio
+import math
+
+
 
 class QueueReconciler:
 
@@ -42,6 +46,86 @@ class QueueReconciler:
         return await self.queue.publish_once(
             session_id
         )
+
+
+    async def run_forever(
+        self,
+        stop_event,
+        interval_seconds=5.0,
+        batch_size=100,
+        error_backoff=2.0
+    ):
+
+        if (
+            not math.isfinite(interval_seconds)
+            or not math.isfinite(error_backoff)
+            or interval_seconds <= 0
+            or error_backoff <= 0
+            or type(batch_size) is not int
+            or not 1 <= batch_size <= 1000
+        ):
+            raise ValueError("Invalid reconciliation configuration")
+
+        cursor = None
+
+        async def pause(seconds):
+
+            try:
+
+                await asyncio.wait_for(
+                    stop_event.wait(),
+                    timeout=seconds
+                )
+
+            except TimeoutError:
+                pass
+
+        print("[RECONCILER] Started")
+
+        try:
+
+            while not stop_event.is_set():
+
+                try:
+
+                    result = await self.reconcile_page(
+                        after=cursor,
+                        limit=batch_size
+                    )
+
+                    if result["created"]:
+
+                        print(
+                            "[RECONCILER] Repaired jobs:",
+                            result["created"]
+                        )
+
+                    cursor = result["next_cursor"]
+
+                    if cursor is None:
+
+                        # Completed one full scan
+                        await pause(interval_seconds)
+
+                    else:
+
+                        # Continue scanning remaining pages
+                        await pause(0.05)
+
+                except Exception as error:
+
+                    print(
+                        "[RECONCILER ERROR]",
+                        type(error).__name__
+                    )
+
+                    await pause(error_backoff)
+
+        finally:
+
+            print("[RECONCILER] Stopped")
+
+
 
     async def reconcile_page(
         self,
