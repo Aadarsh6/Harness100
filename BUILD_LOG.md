@@ -1800,3 +1800,31 @@ Implement expiring execution leases, ownership-safe renewal and release.
 ### Next Step
 
 Implement automatic lease heartbeats and execution cancellation upon ownership loss.
+
+## 2026-12-13 — Automatic Heartbeats and Lease Supervision
+
+### Implementation
+
+- Introduced concurrent execution and heartbeat tasks.
+- Implemented automatic lease renewal.
+- Added fail-closed ownership-loss detection.
+- Implemented cooperative execution cancellation.
+- Added heartbeat configuration validation and child-task cleanup.
+
+### Verified Results
+
+- Execution continued beyond the original three-second lease TTL.
+- Automatic renewal maintained ownership during 3.52 seconds of execution.
+- Competing acquisition rejected.
+- Ownership loss detected in 505.42 ms during controlled lease revocation.
+- Running operation cancelled successfully.
+- Replacement worker ownership preserved.
+- All 171 automated tests passed.
+
+### Limitations
+
+Cancellation remains cooperative. Heartbeats do not independently guarantee worker health or prevent stale database writes. Actual worker-crash detection and recovery remain pending.
+
+### Next Step
+
+Implement fencing tokens to reject stale ownership generations at the database level.
