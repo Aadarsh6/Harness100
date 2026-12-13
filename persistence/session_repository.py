@@ -109,6 +109,7 @@ class SessionRepository:
 
                 WHERE session_id = $1
                 AND version = $2
+                AND fencing_token = 0
                 AND status = 'running'
                 AND completed_steps < max_steps
 
@@ -180,7 +181,8 @@ class SessionRepository:
         session_id,
         expected_version,
         completed_steps,
-        error_code
+        error_code,
+        fencing_token=0
     ):
 
         result = {
@@ -206,6 +208,7 @@ class SessionRepository:
                 WHERE session_id = $1
                 AND version = $2
                 AND completed_steps = $3
+                AND fencing_token = $5
                 AND status = 'running'
                 AND completed_steps < max_steps
 
@@ -214,7 +217,8 @@ class SessionRepository:
                 session_id,
                 expected_version,
                 completed_steps,
-                json.dumps(result)
+                json.dumps(result),
+                fencing_token
             )
 
         if row is None:
@@ -233,10 +237,14 @@ class SessionRepository:
         messages,
         completed_steps,
         provider_name,
-        result=None
+        result=None,
+        fencing_token=0
     ):
 
         # 1. Validate checkpoint data
+
+        if type(fencing_token) is not int or fencing_token < 0:
+            raise ValueError("Invalid fencing token")
 
         if (
             type(expected_version) is not int
@@ -340,6 +348,7 @@ class SessionRepository:
                     provider_name IS NULL
                     OR provider_name = $5
                 )
+                AND fencing_token = $8
 
                 RETURNING *
                 """,
@@ -349,7 +358,8 @@ class SessionRepository:
                 completed_steps,
                 provider_name,
                 target_status,
-                result_json
+                result_json,
+                fencing_token
             )
 
         if row is None:
