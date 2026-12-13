@@ -7,6 +7,8 @@ import {
   Container,
 } from "lucide-react";
 
+import SessionForm from "./components/SessionForm";
+
 import {
   useMetrics,
   useSessions,
@@ -123,7 +125,7 @@ const error =
 
           </div>
         )}
-
+          <SessionForm />
         <section className="mt-10">
 
           <h2 className="mb-4 text-xl font-medium">
