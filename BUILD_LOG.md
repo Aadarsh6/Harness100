@@ -1828,3 +1828,29 @@ Cancellation remains cooperative. Heartbeats do not independently guarantee work
 ### Next Step
 
 Implement fencing tokens to reject stale ownership generations at the database level.
+
+
+## 2026-12-13 — Database Fencing and Ownership Protection
+
+### Implementation
+
+- Introduced monotonically increasing fencing tokens in PostgreSQL.
+- Added versioned database migration 002.
+- Implemented atomic execution ownership claims.
+- Enforced fencing on checkpoint and provider failure updates.
+- Prevented legacy recovery from bypassing fenced ownership.
+
+### Verified Results
+
+- Exactly one competing execution claim succeeded.
+- Ownership generation advanced from token 1 to token 2.
+- Previously committed progress preserved.
+- Stale writes rejected even with the correct session version.
+- Stale provider failure updates rejected.
+- Legacy execution bypass rejected.
+- Completed sessions protected.
+- All 171 automated tests passed in 12.95 seconds.
+
+### Next Step
+
+Integrate Redis job delivery, leases, heartbeats, fenced ownership and persistent agent execution into a unified worker.
