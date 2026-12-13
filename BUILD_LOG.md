@@ -2091,3 +2091,15 @@ Next: Durable session cancellation and active execution interruption.
 - Full regression suite: 182 passing tests.
 
 Next: Automated HTTP API testing.
+
+## 2026-12-13 — Automated HTTP API Testing
+
+- Introduced the application factory pattern.
+- Separated HTTP routes using APIRouter.
+- Implemented dependency injection for test runtimes.
+- Added automated HTTP testing using FastAPI TestClient and AsyncMock.
+- Verified request validation, session submission, retrieval, pagination, cancellation and error handling.
+- All 10 API tests passed.
+- Full regression suite: 192 passing tests.
+
+Next: React dashboard and frontend integration.
