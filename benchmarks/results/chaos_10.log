@@ -1,0 +1,222 @@
+[CHAOS] Crash worker PID: 11220
+[RUNTIME] Started with 1 workers
+[RECONCILER] Started
+[WORKER] e2a8b7e67013-worker-1 started
+[WORKER] Received new job: 1797324448788-0
+[WORKER] e2a8b7e67013-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "5050\n", "stderr": "", "exit_code": 0, "container_name": "harness100-af344bb12696466282dc8a18cd889808"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHAOS] Committed tool result received
+[CHAOS] Worker ready for process termination
+[PASS] Victim checkpoint verified
+[RUNTIME] Started with 10 workers
+[RECONCILER] Started
+[WORKER] 9c2b6b956d10-worker-1 started
+[WORKER] Reclaimed job: 1797324448788-0
+[WORKER] Session already leased
+[WORKER] 9c2b6b956d10-worker-2 started
+[WORKER] 9c2b6b956d10-worker-8 started
+[WORKER] 9c2b6b956d10-worker-4 started
+[WORKER] 9c2b6b956d10-worker-3 started
+[WORKER] 9c2b6b956d10-worker-6 started
+[WORKER] 9c2b6b956d10-worker-7 started
+[WORKER] 9c2b6b956d10-worker-5 started
+[WORKER] 9c2b6b956d10-worker-10 started
+[WORKER] 9c2b6b956d10-worker-9 started
+[WORKER] Received new job: 1797324455363-0
+[WORKER] Received new job: 1797324455427-0
+[WORKER] 9c2b6b956d10-worker-1 acquired fencing token 1
+[WORKER] Received new job: 1797324455479-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] Received new job: 1797324455732-0
+[WORKER] Received new job: 1797324455759-0
+[WORKER] 9c2b6b956d10-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 9c2b6b956d10-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 9c2b6b956d10-worker-2 acquired fencing token 1
+[WORKER] Received new job: 1797324455817-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 9c2b6b956d10-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] Received new job: 1797324455834-0
+[WORKER] Received new job: 1797324455855-0
+[WORKER] 9c2b6b956d10-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 9c2b6b956d10-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[CHAOS] Victim lease TTL: 4040 ms
+[WORKER] 9c2b6b956d10-worker-10 acquired fencing token 1
+[CHAOS] Worker terminated. Exit code: 1
+
+[PERSISTENT HARNESS] Step 1
+[CHAOS] Lease TTL after crash: 4024 ms
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[WORKER] Reclaimed job: 1797324448788-0
+[WORKER] Reclaimed job: 1797324455363-0
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[WORKER] Session already leased
+[WORKER] Session already leased
+[WORKER] Received new job: 1797324455871-0
+[WORKER] 9c2b6b956d10-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[CHAOS] Completed: 0/10
+[WORKER] Reclaimed job: 1797324455427-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797324455479-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "1\n", "stderr": "", "exit_code": 0, "container_name": "harness100-7dda3afc0c5a44f0af55ae405d5b310e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[CHAOS] Completed: 1/10
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797324448788-0
+[TOOL] Result: {"status": "success", "stdout": "3\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3c8af4bcfdc84138ad67042295a8d968"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[TOOL] Result: {"status": "success", "stdout": "10\n", "stderr": "", "exit_code": 0, "container_name": "harness100-de4640036ff34c85afe63f3ac0a62319"}
+[WORKER] 9c2b6b956d10-worker-1 acquired fencing token 2
+[WORKER] Reclaimed job: 1797324455732-0
+
+[PERSISTENT HARNESS] Step 2
+[WORKER] Session already leased
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHAOS] Completed: 2/10
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[CHECKPOINT] Step=2, Version=4, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797324455759-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "6\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3ba12c166267439ba19f075c2f71e54f"}
+[WORKER] Reclaimed job: 1797324455817-0
+[WORKER] Session already leased
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[PASS] Victim recovered in 5.156s
+[CHAOS] Completed: 4/10
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[CHAOS] Completed: 5/10
+[WORKER] Reclaimed job: 1797324455834-0
+[WORKER] Reclaimed job: 1797324455855-0
+[WORKER] Session already leased
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797324455871-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "15\n", "stderr": "", "exit_code": 0, "container_name": "harness100-2c40aceac1df4e81a552149c5c88452c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[CHAOS] Completed: 6/10
+[TOOL] Result: {"status": "success", "stdout": "21\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b79a592a75a140868f6c0ac07ac15da4"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[WORKER] Reclaimed job: 1797324455817-0
+[WORKER] Session already leased
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[TOOL] Result: {"status": "success", "stdout": "28\n", "stderr": "", "exit_code": 0, "container_name": "harness100-f4eb82cbf6ae4d15b9c58ec434296c71"}
+[CHAOS] Completed: 7/10
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[TOOL] Result: {"status": "success", "stdout": "36\n", "stderr": "", "exit_code": 0, "container_name": "harness100-7bcfb84e249a4893b322060a19c255ee"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Reclaimed job: 1797324455834-0
+[WORKER] Session already leased
+[WORKER] Job acknowledged
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[CHAOS] Completed: 9/10
+[WORKER] Reclaimed job: 1797324455871-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "45\n", "stderr": "", "exit_code": 0, "container_name": "harness100-2f9c8aaaa7d349ac94a0283e386003f3"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[CHAOS] Completed: 10/10
+[PASS] All session results verified
+[PASS] Victim's committed history preserved
+[RECONCILER] Stopped
+[WORKER] 9c2b6b956d10-worker-7 stopped
+[WORKER] 9c2b6b956d10-worker-1 stopped
+[WORKER] 9c2b6b956d10-worker-6 stopped
+[WORKER] 9c2b6b956d10-worker-8 stopped
+[WORKER] 9c2b6b956d10-worker-4 stopped
+[WORKER] 9c2b6b956d10-worker-3 stopped
+[WORKER] 9c2b6b956d10-worker-10 stopped
+[WORKER] 9c2b6b956d10-worker-9 stopped
+[WORKER] 9c2b6b956d10-worker-2 stopped
+[WORKER] 9c2b6b956d10-worker-5 stopped
+[RUNTIME] Stopped
+
+--- Chaos Benchmark Report ---
+{
+    "submitted_sessions": 10,
+    "verified_sessions": 10,
+    "terminated_worker_processes": 1,
+    "victim_session_id": "ac5157a8-158a-468c-8d86-f80334c8da8a",
+    "victim_fencing_token_before": 1,
+    "victim_fencing_token_after": 2,
+    "victim_version_before": 2,
+    "victim_version_after": 4,
+    "victim_recovery_seconds": 5.155923300189897,
+    "post_crash_workload_seconds": 8.491593100130558,
+    "victim_original_docker_executions": 1,
+    "survivor_docker_executions": 9,
+    "survivor_provider_calls": 19,
+    "repeated_committed_tool_executions": 0,
+    "peak_survivor_provider_concurrency": 5,
+    "peak_survivor_sandbox_slots": 4,
+    "pending_jobs": 0,
+    "remaining_execution_leases": 0
+}
+[PASS] Benchmark resources cleaned up
+[TEST] Chaos load benchmark passed
