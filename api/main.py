@@ -59,7 +59,6 @@ from gateway.base import AsyncBaseProvider
 from gateway.errors import ProviderError
 
 
-@asynccontextmanager
 
 class FaultInjectedProvider(AsyncBaseProvider):
 
@@ -71,7 +70,8 @@ class FaultInjectedProvider(AsyncBaseProvider):
             code="http_503",
             retryable=True
         )
-
+    
+@asynccontextmanager
 async def lifespan(app: FastAPI):
 
     load_dotenv()
@@ -156,14 +156,23 @@ async def lifespan(app: FastAPI):
             max_concurrency=2
         )
 
+        fault_gateway = AsyncLLMGateway(
+            provider=FaultInjectedProvider(),
+            max_attempts=3,
+            max_concurrency=2
+        )
+        
+        gateways = {
+            "fault_injected_primary": fault_gateway,
+            "gemini": gateway,
+            "groq": groq_gateway
+        }
+        
         runtime = HarnessRuntime(
             repository=repository,
             queue=queue,
             lease_manager=leases,
-            gateways={
-                "groq": groq_gateway,
-                "gemini": gateway,
-            },
+            gateways=gateways,
             sandbox_pool=sandbox_pool,
             registry_factory=lambda: create_registry(
                 sandbox_pool
