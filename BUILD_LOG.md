@@ -2244,3 +2244,19 @@ Implemented a chaos benchmark supervisor and independent crash-worker process to
 The provider was simulated. The process was terminated after a committed checkpoint, not during Docker execution or an uncommitted external side effect. Exactly-once external execution is not guaranteed. The earlier intermittent fencing anomaly remains unresolved.
 
 Next: Integrated live provider and failover validation.
+
+## 2026-12-15 — Integrated Live Groq Validation
+
+- Reversed provider priority to select Groq as the primary provider.
+- Verified real Groq execution through FastAPI, persistent workers, Redis, PostgreSQL, Docker and the React dashboard.
+- Successfully executed calculate_sum(750), returning 281625.
+- Completed two committed execution steps.
+- Fencing token: 1; database version: 3.
+- Two successful provider requests with zero failures or retries.
+- Reported token usage: 523 tokens.
+- Average provider latency: 678.42 ms.
+- Zero pending Redis deliveries and active sandbox executions.
+
+Both Gemini and Groq are now independently verified through the integrated application.
+
+Next: Controlled primary-provider failure and automatic fallback validation.
