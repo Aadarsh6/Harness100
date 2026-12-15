@@ -2260,3 +2260,20 @@ Next: Integrated live provider and failover validation.
 Both Gemini and Groq are now independently verified through the integrated application.
 
 Next: Controlled primary-provider failure and automatic fallback validation.
+
+## 2026-12-15 — Integrated Provider Failover
+
+- Introduced a temporary fault-injected primary provider returning retryable HTTP 503 errors.
+- Submitted an agent session through the FastAPI endpoint.
+- Verified three failed primary attempts and two retries.
+- Verified automatic fallback to real Gemini.
+- Gemini completed two successful requests with zero failures or retries.
+- Reported token usage: 326 tokens.
+- Average Gemini provider latency: 1025.59 ms.
+- One successful Docker execution.
+- Zero pending Redis deliveries or active sandbox executions.
+- No Groq requests were required.
+
+This experiment verifies controlled primary-provider failure and automatic fallback through the integrated persistent runtime, rather than an actual provider outage.
+
+Final persisted-result verification and post-cleanup regression testing remain pending.
