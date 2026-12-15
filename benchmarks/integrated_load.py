@@ -119,7 +119,7 @@ def percentile(values, percent):
     return ordered[max(0, index)]
 
 
-async def main(session_count):
+async def main(session_count, sandbox_concurrency=2):
 
     start_event = asyncio.Event()
 
@@ -170,7 +170,7 @@ async def main(session_count):
         )
 
         sandbox_pool = AsyncSandboxPool(
-            max_concurrency=2,
+            max_concurrency=sandbox_concurrency,
             max_queue_size=10
         )
 
@@ -324,16 +324,16 @@ async def main(session_count):
             print("\n--- Ownership Diagnostics ---")
 
             ownership_anomalies = []
-            
+
             for session_id in session_ids:
             
                 stored = await repository.get_session(session_id)
-            
+
                 if (
                     stored["fencing_token"] != 1
                     or stored["version"] != 3
                 ):
-            
+
                     ownership_anomalies.append({
                         "session_id": str(session_id),
                         "task": stored["task"],
@@ -343,14 +343,14 @@ async def main(session_count):
                         "completed_steps": stored["completed_steps"],
                         "result": stored["result"]
                     })
-            
+
             print(json.dumps({
                 "affected_sessions": len(ownership_anomalies),
                 "anomalies": ownership_anomalies
             }, indent=4))
-            
+
             print("\n--- Runtime Diagnostics ---")
-            
+
             print(json.dumps(
                 await runtime.snapshot(),
                 indent=4
@@ -426,7 +426,7 @@ async def main(session_count):
 
             assert provider.peak_active <= 5
 
-            assert sandbox["peak_active_executions"] <= 2
+            assert sandbox["peak_active_executions"] <= sandbox_concurrency
 
             assert (
                 sandbox["completed_executions"]
@@ -468,7 +468,7 @@ async def main(session_count):
                 "submitted_sessions": session_count,
                 "verified_sessions": session_count,
                 "initial_outstanding_sessions": outstanding,
-
+                "configured_sandbox_concurrency": sandbox_concurrency,
                 "submission_seconds": submission_seconds,
                 "elapsed_seconds": elapsed,
 
@@ -557,6 +557,18 @@ if __name__ == "__main__":
         default=10
     )
 
+    parser.add_argument(
+        "--sandbox-concurrency",
+        type=int,
+        choices=[2, 4],
+        default=2
+    )
+
     args = parser.parse_args()
 
-    asyncio.run(main(args.sessions))
+    asyncio.run(
+        main(
+            args.sessions,
+            args.sandbox_concurrency
+        )
+    )
