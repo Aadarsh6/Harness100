@@ -2148,3 +2148,44 @@ Next: Integrated 100-session benchmarking and fault-injection experiments.
 
 
 RUN_DB_TESTS=1 RUN_COORD_TESTS=1 python -m pytest -q
+
+
+## 2026-12-15 — Integrated 100-Session Benchmark
+
+### Configuration
+
+- 100 outstanding logical agent sessions.
+- 10 persistent workers.
+- Provider concurrency: 5.
+- Sandbox concurrency: 2.
+- Deterministic simulated provider.
+- Real PostgreSQL, Redis and Docker.
+
+### Verified Results
+
+- 100/100 independently verified session results.
+- 200 successful simulated provider requests.
+- 100 successful Docker executions.
+- Submission duration: 1.162 seconds.
+- Total benchmark duration: 83.908 seconds.
+- Throughput: 1.192 sessions/second.
+- Mean latency: 47.114 seconds.
+- P50: 47.895 seconds.
+- P95: 79.441 seconds.
+- P99: 82.191 seconds.
+- Peak traced Python memory: 21.683 MiB.
+- All configured concurrency limits respected.
+- Zero unexpected ownership changes.
+- Zero pending jobs or remaining execution leases.
+
+### Investigation
+
+The initial 100-session run failed its fencing-token assertion despite all sessions reaching completed state. A subsequent instrumented run passed all assertions. The original ownership anomaly remains unexplained and was not reproduced.
+
+### Limitations
+
+Provider responses were simulated. Memory measurements represent traced Python allocations rather than total host memory. Results are from individual benchmark runs.
+
+### Next Step
+
+Compare sandbox concurrency configurations and conduct worker-crash testing under load.
