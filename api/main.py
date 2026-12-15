@@ -145,8 +145,8 @@ async def lifespan(app: FastAPI):
             queue=queue,
             lease_manager=leases,
             gateways={
+                "groq": groq_gateway,
                 "gemini": gateway,
-                "groq": groq_gateway
             },
             sandbox_pool=sandbox_pool,
             registry_factory=lambda: create_registry(
