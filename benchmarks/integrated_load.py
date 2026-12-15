@@ -321,6 +321,42 @@ async def main(session_count):
 
             elapsed = time.perf_counter() - start
 
+            print("\n--- Ownership Diagnostics ---")
+
+            ownership_anomalies = []
+            
+            for session_id in session_ids:
+            
+                stored = await repository.get_session(session_id)
+            
+                if (
+                    stored["fencing_token"] != 1
+                    or stored["version"] != 3
+                ):
+            
+                    ownership_anomalies.append({
+                        "session_id": str(session_id),
+                        "task": stored["task"],
+                        "status": stored["status"],
+                        "fencing_token": stored["fencing_token"],
+                        "version": stored["version"],
+                        "completed_steps": stored["completed_steps"],
+                        "result": stored["result"]
+                    })
+            
+            print(json.dumps({
+                "affected_sessions": len(ownership_anomalies),
+                "anomalies": ownership_anomalies
+            }, indent=4))
+            
+            print("\n--- Runtime Diagnostics ---")
+            
+            print(json.dumps(
+                await runtime.snapshot(),
+                indent=4
+            ))
+
+
             # 4. Independently verify every stored result
 
             latencies = []

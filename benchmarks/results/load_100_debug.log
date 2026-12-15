@@ -1,0 +1,1615 @@
+[RUNTIME] Started with 10 workers
+[RECONCILER] Started
+[WORKER] 6a332182d9ef-worker-1 started
+[WORKER] 6a332182d9ef-worker-2 started
+[WORKER] 6a332182d9ef-worker-3 started
+[WORKER] 6a332182d9ef-worker-4 started
+[WORKER] 6a332182d9ef-worker-5 started
+[WORKER] 6a332182d9ef-worker-6 started
+[WORKER] 6a332182d9ef-worker-7 started
+[WORKER] 6a332182d9ef-worker-8 started
+[WORKER] 6a332182d9ef-worker-9 started
+[WORKER] 6a332182d9ef-worker-10 started
+[WORKER] Received new job: 1797320996091-0
+[WORKER] Received new job: 1797320996111-0
+[WORKER] Received new job: 1797320996123-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+[WORKER] Received new job: 1797320996193-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] Received new job: 1797320996219-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+[WORKER] Received new job: 1797320996231-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] Received new job: 1797320996254-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] Received new job: 1797320996270-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+[WORKER] Received new job: 1797320996303-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+[WORKER] Received new job: 1797320996324-0
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+
+[PASS] 100 logical sessions outstanding
+[LOAD] Completed: 0/100 | Running: 10 | Queued: 90
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b19406e08ded450a90310da213ac5b80"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996091-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996344-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[LOAD] Completed: 1/100 | Running: 10 | Queued: 89
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1\n", "stderr": "", "exit_code": 0, "container_name": "harness100-ae001c6850cf48f8bea817d8fccf0c05"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996123-0
+[WORKER] Session already leased
+[LOAD] Completed: 2/100 | Running: 9 | Queued: 89
+[WORKER] Received new job: 1797320996357-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "6\n", "stderr": "", "exit_code": 0, "container_name": "harness100-71876e41f2794b88918360f6d1814421"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 3/100 | Running: 9 | Queued: 88
+[WORKER] Reclaimed job: 1797320996193-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996380-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "10\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3415bf1c1bb04ebba4fb72a2f68ab70d"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 4/100 | Running: 9 | Queued: 87
+[WORKER] Reclaimed job: 1797320996219-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996390-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "15\n", "stderr": "", "exit_code": 0, "container_name": "harness100-71ba2e51504f4818a21b703c4b60bd6f"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 5/100 | Running: 9 | Queued: 86
+[WORKER] Reclaimed job: 1797320996231-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996400-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "21\n", "stderr": "", "exit_code": 0, "container_name": "harness100-d59c566cdda84d63aac037d2ca54cf6e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 6/100 | Running: 9 | Queued: 85
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996254-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996409-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "28\n", "stderr": "", "exit_code": 0, "container_name": "harness100-30c45390e83547bf9b1aa11febe8f845"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 7/100 | Running: 9 | Queued: 84
+[WORKER] Reclaimed job: 1797320996270-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996418-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "36\n", "stderr": "", "exit_code": 0, "container_name": "harness100-4fdc9ccede8c442186f36933192ae359"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996303-0
+[LOAD] Completed: 8/100 | Running: 9 | Queued: 83
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996429-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "45\n", "stderr": "", "exit_code": 0, "container_name": "harness100-59826083879f4967b665fcdfd18ba05b"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 9/100 | Running: 9 | Queued: 82
+[WORKER] Reclaimed job: 1797320996324-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996437-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "55\n", "stderr": "", "exit_code": 0, "container_name": "harness100-ab3cdabf45904fe99d4c193128202404"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 10/100 | Running: 9 | Queued: 81
+[WORKER] Reclaimed job: 1797320996344-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996446-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "66\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c76a98b9d3fa4f7f9834db0f15aec043"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 11/100 | Running: 9 | Queued: 80
+[WORKER] Reclaimed job: 1797320996357-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996454-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "78\n", "stderr": "", "exit_code": 0, "container_name": "harness100-20e74ab976e64b44a4882b6023e4c996"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 12/100 | Running: 9 | Queued: 79
+[WORKER] Reclaimed job: 1797320996380-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996462-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "91\n", "stderr": "", "exit_code": 0, "container_name": "harness100-63fdb753dcb64d3ca19828221d327571"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 13/100 | Running: 9 | Queued: 78
+[WORKER] Reclaimed job: 1797320996390-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996471-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "105\n", "stderr": "", "exit_code": 0, "container_name": "harness100-1cf11c9b9bb44134bad491a6340cd1f6"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 14/100 | Running: 9 | Queued: 77
+[WORKER] Reclaimed job: 1797320996400-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996480-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "120\n", "stderr": "", "exit_code": 0, "container_name": "harness100-92237aa5c56e4a048ca4b301eaeb986e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 15/100 | Running: 9 | Queued: 76
+[WORKER] Reclaimed job: 1797320996409-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996490-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "136\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a25396b4bc6d454d8e70a31a640b9278"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 16/100 | Running: 9 | Queued: 75
+[WORKER] Reclaimed job: 1797320996418-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996500-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "153\n", "stderr": "", "exit_code": 0, "container_name": "harness100-181b9b57b4a5431c88f7da0521396950"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 17/100 | Running: 9 | Queued: 74
+[WORKER] Reclaimed job: 1797320996429-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996508-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "171\n", "stderr": "", "exit_code": 0, "container_name": "harness100-eff291709b9147468bde03ec9b04b57f"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 18/100 | Running: 9 | Queued: 73
+[WORKER] Reclaimed job: 1797320996437-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996516-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "190\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b58a09b29efb49e5b43595d0e0387055"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996446-0
+[WORKER] Session already leased
+[LOAD] Completed: 19/100 | Running: 9 | Queued: 72
+[WORKER] Received new job: 1797320996526-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "210\n", "stderr": "", "exit_code": 0, "container_name": "harness100-55b4dad6cd6f45fc953eb6e8ffde97a0"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 20/100 | Running: 9 | Queued: 71
+[WORKER] Reclaimed job: 1797320996454-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996534-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "231\n", "stderr": "", "exit_code": 0, "container_name": "harness100-bb97ba8ee838420db7d0e3faa71776ba"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 21/100 | Running: 9 | Queued: 70
+[WORKER] Reclaimed job: 1797320996462-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996543-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "253\n", "stderr": "", "exit_code": 0, "container_name": "harness100-46ae2074725f49ca9e41b69579457ecf"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 22/100 | Running: 9 | Queued: 69
+[WORKER] Reclaimed job: 1797320996471-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996553-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "276\n", "stderr": "", "exit_code": 0, "container_name": "harness100-82cc2a85dc014378b66df1b825254f79"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 23/100 | Running: 9 | Queued: 68
+[WORKER] Reclaimed job: 1797320996480-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996563-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "300\n", "stderr": "", "exit_code": 0, "container_name": "harness100-6bb17980ba13491ea6200cc2ab7ff905"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 24/100 | Running: 9 | Queued: 67
+[WORKER] Reclaimed job: 1797320996490-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996571-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "325\n", "stderr": "", "exit_code": 0, "container_name": "harness100-124144fb435d42c48da12fb983a96417"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 25/100 | Running: 9 | Queued: 66
+[WORKER] Reclaimed job: 1797320996500-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996579-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "351\n", "stderr": "", "exit_code": 0, "container_name": "harness100-00ac0b2dc8e94e449896d4a31afcb897"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996508-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996587-0
+[LOAD] Completed: 26/100 | Running: 9 | Queued: 65
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "378\n", "stderr": "", "exit_code": 0, "container_name": "harness100-ddd97f0150094eb1bf8f53203264d253"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 27/100 | Running: 9 | Queued: 64
+[WORKER] Reclaimed job: 1797320996516-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996595-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "406\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c29cabda2e3e475daccc58eba5ed5ce2"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 28/100 | Running: 9 | Queued: 63
+[WORKER] Reclaimed job: 1797320996526-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996603-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "435\n", "stderr": "", "exit_code": 0, "container_name": "harness100-da023a5caec442f7bba1787da17a5884"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 29/100 | Running: 9 | Queued: 62
+[WORKER] Reclaimed job: 1797320996534-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996612-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "465\n", "stderr": "", "exit_code": 0, "container_name": "harness100-cb46108650c545af892a8c442450a45b"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 30/100 | Running: 9 | Queued: 61
+[WORKER] Reclaimed job: 1797320996543-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996619-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "496\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c56b10b245c1478cbacd5c5f4f3676f9"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 31/100 | Running: 9 | Queued: 60
+[WORKER] Reclaimed job: 1797320996553-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996627-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "528\n", "stderr": "", "exit_code": 0, "container_name": "harness100-af727eac3b5544cc9d627b3011b16dd5"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 32/100 | Running: 9 | Queued: 59
+[WORKER] Reclaimed job: 1797320996563-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996635-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "561\n", "stderr": "", "exit_code": 0, "container_name": "harness100-dd6789a694bd4ff5aa32b6ec47e1d192"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 33/100 | Running: 9 | Queued: 58
+[WORKER] Reclaimed job: 1797320996571-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996642-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "595\n", "stderr": "", "exit_code": 0, "container_name": "harness100-60265de38a3044f09f8a0264d6c2e06b"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 34/100 | Running: 9 | Queued: 57
+[WORKER] Reclaimed job: 1797320996579-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996650-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "630\n", "stderr": "", "exit_code": 0, "container_name": "harness100-85d461507a0b4c198fe70b94e73ff1c1"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 35/100 | Running: 9 | Queued: 56
+[WORKER] Reclaimed job: 1797320996587-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996658-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "666\n", "stderr": "", "exit_code": 0, "container_name": "harness100-8d0f6d6be4fe46a29185a8f9436ab1a8"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 36/100 | Running: 9 | Queued: 55
+[WORKER] Reclaimed job: 1797320996595-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996665-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "703\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a433b3c7812f4c7da47dc6239df6f96a"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 37/100 | Running: 9 | Queued: 54
+[WORKER] Reclaimed job: 1797320996603-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996673-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "741\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b23471b8e84e4be1b6546234ac4d208d"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 38/100 | Running: 9 | Queued: 53
+[WORKER] Reclaimed job: 1797320996612-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996681-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "780\n", "stderr": "", "exit_code": 0, "container_name": "harness100-025693bfc90148428adb0fb7274b2ca7"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 39/100 | Running: 9 | Queued: 52
+[WORKER] Reclaimed job: 1797320996619-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996689-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "820\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3db63a98e9cb4316ba0fd354ad879936"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 40/100 | Running: 9 | Queued: 51
+[WORKER] Reclaimed job: 1797320996627-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996698-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "861\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3253d12201b1407890af99a1ee8a24e6"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 41/100 | Running: 9 | Queued: 50
+[WORKER] Reclaimed job: 1797320996635-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996705-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "903\n", "stderr": "", "exit_code": 0, "container_name": "harness100-ea8d3fa15f5c48339214ae3373cb61b1"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 42/100 | Running: 9 | Queued: 49
+[WORKER] Reclaimed job: 1797320996642-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996714-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "946\n", "stderr": "", "exit_code": 0, "container_name": "harness100-e6dfc21201334e9485e1b605143caa8c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 43/100 | Running: 9 | Queued: 48
+[WORKER] Reclaimed job: 1797320996650-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996722-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "990\n", "stderr": "", "exit_code": 0, "container_name": "harness100-8879c95342754eceab57fe981aeb9095"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 44/100 | Running: 9 | Queued: 47
+[WORKER] Reclaimed job: 1797320996658-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996729-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1035\n", "stderr": "", "exit_code": 0, "container_name": "harness100-5e2869f007b14bed8c5ee67c180152cc"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996665-0
+[WORKER] Session already leased
+[LOAD] Completed: 45/100 | Running: 9 | Queued: 46
+[WORKER] Received new job: 1797320996738-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1081\n", "stderr": "", "exit_code": 0, "container_name": "harness100-af413370cab840d18d2fe155d86e05b2"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 46/100 | Running: 9 | Queued: 45
+[WORKER] Reclaimed job: 1797320996673-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996746-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1128\n", "stderr": "", "exit_code": 0, "container_name": "harness100-090d1c43f77e49dfb991316646a5e657"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 47/100 | Running: 9 | Queued: 44
+[WORKER] Reclaimed job: 1797320996681-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996754-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1176\n", "stderr": "", "exit_code": 0, "container_name": "harness100-4a60fd6260cb4cd9bd4175ef7212bdb5"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996689-0
+[LOAD] Completed: 48/100 | Running: 9 | Queued: 43
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996762-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1225\n", "stderr": "", "exit_code": 0, "container_name": "harness100-5f319ea3a90b4353a6ac0622cc1c1649"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996698-0
+[WORKER] Session already leased
+[LOAD] Completed: 49/100 | Running: 9 | Queued: 42
+[WORKER] Received new job: 1797320996770-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1275\n", "stderr": "", "exit_code": 0, "container_name": "harness100-f0803faef5b6437085065ce665cee2ae"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 50/100 | Running: 9 | Queued: 41
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996705-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996778-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1326\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c33564b44bcc4c9aafff3643561eec20"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 51/100 | Running: 9 | Queued: 40
+[WORKER] Reclaimed job: 1797320996714-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996786-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1378\n", "stderr": "", "exit_code": 0, "container_name": "harness100-0d5875582ad84799bc2b4d7582de3903"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 52/100 | Running: 9 | Queued: 39
+[WORKER] Reclaimed job: 1797320996722-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996795-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1431\n", "stderr": "", "exit_code": 0, "container_name": "harness100-7f34784679fe45279710e2a244e003b9"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 53/100 | Running: 9 | Queued: 38
+[WORKER] Reclaimed job: 1797320996729-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996804-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1485\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3996bf3b9e144214b9f2bc7d95c0f1da"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 54/100 | Running: 9 | Queued: 37
+[WORKER] Reclaimed job: 1797320996738-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996812-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1540\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c591eeacb3bb4e66b04a662b1b37e109"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 55/100 | Running: 9 | Queued: 36
+[WORKER] Reclaimed job: 1797320996746-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996820-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1596\n", "stderr": "", "exit_code": 0, "container_name": "harness100-5248f707e1c94b60bed46872818d8b77"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 56/100 | Running: 9 | Queued: 35
+[WORKER] Reclaimed job: 1797320996754-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996829-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1653\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a77d940f63c149328d7cd2647e36e359"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996762-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996837-0
+[LOAD] Completed: 57/100 | Running: 9 | Queued: 34
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1711\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b20de70f0c9b4445bc3a982bfe845dc8"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 58/100 | Running: 9 | Queued: 33
+[WORKER] Reclaimed job: 1797320996770-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996846-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1770\n", "stderr": "", "exit_code": 0, "container_name": "harness100-7cb317211a234447a99f7a57ae12a14e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 59/100 | Running: 9 | Queued: 32
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996778-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996854-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1830\n", "stderr": "", "exit_code": 0, "container_name": "harness100-21f59b58798747f381c0634478a454b3"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 60/100 | Running: 9 | Queued: 31
+[WORKER] Reclaimed job: 1797320996786-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996862-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1891\n", "stderr": "", "exit_code": 0, "container_name": "harness100-4aa3a7a8f0bf49fe909c48e5a6cf81d4"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 61/100 | Running: 9 | Queued: 30
+[WORKER] Reclaimed job: 1797320996795-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996871-0
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "1953\n", "stderr": "", "exit_code": 0, "container_name": "harness100-36487894a92f49cf9eee56b658df1f00"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 62/100 | Running: 9 | Queued: 29
+[WORKER] Reclaimed job: 1797320996804-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996888-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2016\n", "stderr": "", "exit_code": 0, "container_name": "harness100-2e5c5923211b4061a7dd740b3b2c07f7"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 63/100 | Running: 9 | Queued: 28
+[WORKER] Reclaimed job: 1797320996812-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996896-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[TOOL] Result: {"status": "success", "stdout": "2080\n", "stderr": "", "exit_code": 0, "container_name": "harness100-4d9e657e40814c3a83c7b4710dd0f651"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 64/100 | Running: 9 | Queued: 27
+[WORKER] Reclaimed job: 1797320996820-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996904-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2145\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a3c69e0ae88f47a491c6cd7321a9ebf4"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[TOOL] Result: {"status": "success", "stdout": "2211\n", "stderr": "", "exit_code": 0, "container_name": "harness100-735577233cf64011902fbce7de18479c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[WORKER] Reclaimed job: 1797320996829-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996912-0
+[LOAD] Completed: 65/100 | Running: 9 | Queued: 26
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[LOAD] Completed: 66/100 | Running: 9 | Queued: 25
+[WORKER] Reclaimed job: 1797320996837-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996920-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2278\n", "stderr": "", "exit_code": 0, "container_name": "harness100-edad8a288ce2459592a2dce2471c3718"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996846-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996929-0
+[LOAD] Completed: 67/100 | Running: 9 | Queued: 24
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[TOOL] Result: {"status": "success", "stdout": "2346\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3b6a3fda38914865a2c481f103f54472"}
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 68/100 | Running: 9 | Queued: 23
+[WORKER] Reclaimed job: 1797320996854-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996939-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2415\n", "stderr": "", "exit_code": 0, "container_name": "harness100-d1adbbbd976f41118767e8906ef8d20e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 69/100 | Running: 9 | Queued: 22
+[WORKER] Reclaimed job: 1797320996862-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996950-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2485\n", "stderr": "", "exit_code": 0, "container_name": "harness100-5eb7b8741c6348e2ae9e8c9da11732c6"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 70/100 | Running: 9 | Queued: 21
+[WORKER] Reclaimed job: 1797320996871-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996959-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2556\n", "stderr": "", "exit_code": 0, "container_name": "harness100-77430c5a2f5b40ca9b4e5ce36802d1a9"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996888-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996967-0
+[LOAD] Completed: 71/100 | Running: 9 | Queued: 20
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[TOOL] Result: {"status": "success", "stdout": "2628\n", "stderr": "", "exit_code": 0, "container_name": "harness100-e66ca02091c84c7390b7ac0daf44409a"}
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 72/100 | Running: 9 | Queued: 19
+[WORKER] Reclaimed job: 1797320996896-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996976-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2701\n", "stderr": "", "exit_code": 0, "container_name": "harness100-102374bd9013446ba69cf62236c4b455"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 73/100 | Running: 9 | Queued: 18
+[WORKER] Reclaimed job: 1797320996904-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996984-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2775\n", "stderr": "", "exit_code": 0, "container_name": "harness100-6367bd54fce84d6699b5a1a3f13e4b77"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996912-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320996993-0
+[LOAD] Completed: 74/100 | Running: 9 | Queued: 17
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2850\n", "stderr": "", "exit_code": 0, "container_name": "harness100-6868211bf45e448f855403d8c3d24817"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 75/100 | Running: 9 | Queued: 16
+[WORKER] Reclaimed job: 1797320996920-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997003-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "2926\n", "stderr": "", "exit_code": 0, "container_name": "harness100-27f639169613445882800afe67f62a10"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 76/100 | Running: 9 | Queued: 15
+[WORKER] Reclaimed job: 1797320996929-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997011-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3003\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b0804edfe45f4a69b428b74e72dcc960"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 77/100 | Running: 9 | Queued: 14
+[WORKER] Reclaimed job: 1797320996939-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997020-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3081\n", "stderr": "", "exit_code": 0, "container_name": "harness100-85b43a529b5c4343817d83249b52d6a0"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 78/100 | Running: 9 | Queued: 13
+[WORKER] Reclaimed job: 1797320996950-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997030-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3160\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a1ec61be106143a79d31915451e4dd24"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 79/100 | Running: 9 | Queued: 12
+[WORKER] Reclaimed job: 1797320996959-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997040-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3240\n", "stderr": "", "exit_code": 0, "container_name": "harness100-30b0dbe45a3b4b13bcb0aa80f7710a1c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996967-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997051-0
+[LOAD] Completed: 80/100 | Running: 9 | Queued: 11
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3321\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c6254f138e5d41e2acff31fb1d5dd3ae"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320996976-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997060-0
+[LOAD] Completed: 81/100 | Running: 9 | Queued: 10
+[WORKER] 6a332182d9ef-worker-2 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3403\n", "stderr": "", "exit_code": 0, "container_name": "harness100-7682878eeebf4793bc35fdfa151d330c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 82/100 | Running: 9 | Queued: 9
+[WORKER] Reclaimed job: 1797320996984-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997069-0
+[WORKER] 6a332182d9ef-worker-1 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3486\n", "stderr": "", "exit_code": 0, "container_name": "harness100-a37b2fd927b3482bb34270bcb909710f"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 83/100 | Running: 9 | Queued: 8
+[WORKER] Reclaimed job: 1797320996993-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997082-0
+[WORKER] 6a332182d9ef-worker-3 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3570\n", "stderr": "", "exit_code": 0, "container_name": "harness100-d8e4c60122f94014b728626cb221e7f7"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 84/100 | Running: 9 | Queued: 7
+[WORKER] Reclaimed job: 1797320997003-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997091-0
+[WORKER] 6a332182d9ef-worker-4 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3655\n", "stderr": "", "exit_code": 0, "container_name": "harness100-b60c34cafb8e44d1b61ad3d91e1fd2f9"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 85/100 | Running: 9 | Queued: 6
+[WORKER] Reclaimed job: 1797320997011-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997101-0
+[WORKER] 6a332182d9ef-worker-5 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3741\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c1991d725db2474bb5143fba1d4eb105"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 86/100 | Running: 9 | Queued: 5
+[WORKER] Reclaimed job: 1797320997020-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997111-0
+[WORKER] 6a332182d9ef-worker-6 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3828\n", "stderr": "", "exit_code": 0, "container_name": "harness100-3ea998a43ec74678946c8a7523396e8f"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 87/100 | Running: 9 | Queued: 4
+[WORKER] Reclaimed job: 1797320997030-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997121-0
+[WORKER] 6a332182d9ef-worker-7 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "3916\n", "stderr": "", "exit_code": 0, "container_name": "harness100-46115ca5e1434288bd4d979ea49dd2b1"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 88/100 | Running: 9 | Queued: 3
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320997040-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997130-0
+[WORKER] 6a332182d9ef-worker-8 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "4005\n", "stderr": "", "exit_code": 0, "container_name": "harness100-c072a5b75159475eaa1b35ac67a5a95c"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 89/100 | Running: 9 | Queued: 2
+[WORKER] Reclaimed job: 1797320997051-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997138-0
+[WORKER] 6a332182d9ef-worker-9 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "4095\n", "stderr": "", "exit_code": 0, "container_name": "harness100-2d1cadd668ff49939508a1f6178179d5"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 90/100 | Running: 9 | Queued: 1
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320997060-0
+[WORKER] Session already leased
+[WORKER] Received new job: 1797320997147-0
+[WORKER] 6a332182d9ef-worker-10 acquired fencing token 1
+
+[PERSISTENT HARNESS] Step 1
+[ASYNC FAILOVER] Session pinned to benchmark
+[LLM] Requested: calculate_sum
+[TOOL] Result: {"status": "success", "stdout": "4186\n", "stderr": "", "exit_code": 0, "container_name": "harness100-caa7c97d68ee4db381f710bf01b127ea"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 91/100 | Running: 9 | Queued: 0
+[WORKER] Reclaimed job: 1797320997069-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "4278\n", "stderr": "", "exit_code": 0, "container_name": "harness100-53725a02fccb49af928d8daa61ef934b"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320997082-0
+[WORKER] Reclaimed job: 1797320997091-0
+[WORKER] Session already leased
+[WORKER] Session already leased
+[LOAD] Completed: 92/100 | Running: 8 | Queued: 0
+[TOOL] Result: {"status": "success", "stdout": "4371\n", "stderr": "", "exit_code": 0, "container_name": "harness100-06c937cedea940e6b062c24e16726c4d"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 93/100 | Running: 7 | Queued: 0
+[WORKER] Reclaimed job: 1797320997101-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797320997111-0
+[WORKER] Reclaimed job: 1797320997121-0
+[WORKER] Session already leased
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "4465\n", "stderr": "", "exit_code": 0, "container_name": "harness100-685fcd4e73724b81879461d4be13756f"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 94/100 | Running: 6 | Queued: 0
+[WORKER] Reclaimed job: 1797320997130-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797320997138-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797320997147-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "4560\n", "stderr": "", "exit_code": 0, "container_name": "harness100-916b1b8e67a747feb724924e988a6841"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 95/100 | Running: 5 | Queued: 0
+[TOOL] Result: {"status": "success", "stdout": "4656\n", "stderr": "", "exit_code": 0, "container_name": "harness100-727035d76aca45958e99604d9f4c6348"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[LOAD] Completed: 96/100 | Running: 4 | Queued: 0
+[WORKER] Job acknowledged
+[WORKER] Reclaimed job: 1797320997121-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "4753\n", "stderr": "", "exit_code": 0, "container_name": "harness100-42a2749e958140daab5e9d8961457fa4"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 97/100 | Running: 3 | Queued: 0
+[WORKER] Reclaimed job: 1797320997130-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797320997138-0
+[WORKER] Session already leased
+[WORKER] Reclaimed job: 1797320997147-0
+[WORKER] Session already leased
+[TOOL] Result: {"status": "success", "stdout": "4851\n", "stderr": "", "exit_code": 0, "container_name": "harness100-36e12ac9de8b4a6784f1b60f1aa7626d"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 98/100 | Running: 2 | Queued: 0
+[TOOL] Result: {"status": "success", "stdout": "4950\n", "stderr": "", "exit_code": 0, "container_name": "harness100-fccfe6b72f74468cbb1bb3e896584b1e"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 99/100 | Running: 1 | Queued: 0
+[TOOL] Result: {"status": "success", "stdout": "5050\n", "stderr": "", "exit_code": 0, "container_name": "harness100-8e2b709494cf4ede8d9b27963406ed97"}
+[CHECKPOINT] Step=1, Version=2, Status=running
+
+[PERSISTENT HARNESS] Step 2
+[CHECKPOINT] Step=2, Version=3, Status=completed
+[WORKER] Job acknowledged
+[LOAD] Completed: 100/100 | Running: 0 | Queued: 0
+
+--- Ownership Diagnostics ---
+{
+    "affected_sessions": 0,
+    "anomalies": []
+}
+
+--- Runtime Diagnostics ---
+{
+    "state": "running",
+    "configured_workers": 10,
+    "running_workers": 10,
+    "reconciler_running": true,
+    "queue": {
+        "stream": "harness100:benchmark:fa9abcebd0aa48dfbb6deb48f37242c3:jobs",
+        "group": "harness-workers",
+        "stream_length": 100,
+        "pending_jobs": 0,
+        "consumers": []
+    },
+    "sandbox": {
+        "max_concurrency": 2,
+        "max_queue_size": 10,
+        "active_executions": 0,
+        "waiting_executions": 0,
+        "peak_active_executions": 2,
+        "completed_executions": 100,
+        "executor_errors": 0,
+        "cancelled_executions": 0,
+        "rejected_executions": 0,
+        "result_counts": {
+            "success": 100
+        }
+    },
+    "gateways": {
+        "benchmark": {
+            "total_attempts": 200,
+            "successful_attempts": 200,
+            "failed_attempts": 0,
+            "retries": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "responses_with_usage": 0,
+            "total_latency_ms": 16367.942600045353,
+            "rate_limit_wait_ms": 0.0,
+            "average_latency_ms": 81.84,
+            "success_rate": 100.0
+        }
+    }
+}
+[PASS] All 100 results verified
+[PASS] Resource limits respected
+[RECONCILER] Stopped
+[WORKER] 6a332182d9ef-worker-9 stopped
+[WORKER] 6a332182d9ef-worker-7 stopped
+[WORKER] 6a332182d9ef-worker-6 stopped
+[WORKER] 6a332182d9ef-worker-8 stopped
+[WORKER] 6a332182d9ef-worker-5 stopped
+[WORKER] 6a332182d9ef-worker-1 stopped
+[WORKER] 6a332182d9ef-worker-4 stopped
+[WORKER] 6a332182d9ef-worker-2 stopped
+[WORKER] 6a332182d9ef-worker-3 stopped
+[WORKER] 6a332182d9ef-worker-10 stopped
+[RUNTIME] Stopped
+
+--- Integrated Benchmark Report ---
+{
+    "submitted_sessions": 100,
+    "verified_sessions": 100,
+    "initial_outstanding_sessions": 100,
+    "submission_seconds": 1.1618568999692798,
+    "elapsed_seconds": 83.90769459982403,
+    "throughput_sessions_per_second": 1.1917858126948195,
+    "latency_seconds": {
+        "mean": 47.1135396,
+        "p50": 47.894562,
+        "p95": 79.440501,
+        "p99": 82.191311,
+        "maximum": 82.731475
+    },
+    "configured_workers": 10,
+    "peak_observed_running_sessions": 10,
+    "peak_provider_concurrency": 5,
+    "peak_sandbox_slots": 2,
+    "provider_requests": 200,
+    "docker_executions": 100,
+    "peak_traced_python_memory_mib": 21.68272590637207,
+    "pending_jobs": 0,
+    "remaining_execution_leases": 0
+}
+[PASS] Benchmark resources cleaned up
+
+[TEST] Integrated load benchmark passed
