@@ -2189,3 +2189,29 @@ Provider responses were simulated. Memory measurements represent traced Python a
 ### Next Step
 
 Compare sandbox concurrency configurations and conduct worker-crash testing under load.
+
+## 2026-12-15 — Sandbox Concurrency Performance Experiment
+
+Increased sandbox concurrency from 2 to 4 while retaining 100 logical sessions, 10 persistent workers, and provider concurrency of 5.
+
+### Results
+
+- 100/100 independently verified session results.
+- 200 simulated provider requests.
+- 100 successful Docker executions.
+- Total duration reduced from 83.908s to 74.882s.
+- Throughput increased from 1.192 to 1.335 sessions/second, approximately 12.05%.
+- Mean latency reduced from 47.114s to 40.713s.
+- P95 latency reduced from 79.441s to 70.255s.
+- Peak traced Python allocations: 21.568 MiB.
+- Peak observed running sessions: 10.
+- Peak provider concurrency: 5.
+- Peak occupied sandbox slots: 4.
+- Zero remaining pending jobs or execution leases.
+- All benchmark assertions passed.
+
+### Engineering Observations
+
+Increasing sandbox capacity improved observed throughput but did not produce proportional scaling. Other resource bottlenecks remain possible. Results represent individual benchmark runs, and total host memory was not measured.
+
+Next: Worker process-crash recovery under concurrent workload.
