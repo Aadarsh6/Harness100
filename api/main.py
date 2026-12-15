@@ -55,21 +55,7 @@ from api.schemas import (
 from persistence.session_repository import SessionConflictError
 from fastapi import APIRouter
 
-from gateway.base import AsyncBaseProvider
-from gateway.errors import ProviderError
 
-
-
-class FaultInjectedProvider(AsyncBaseProvider):
-
-    async def complete(self, messages, tools):
-
-        print("[FAULT INJECTION] Simulated HTTP 503")
-
-        raise ProviderError(
-            code="http_503",
-            retryable=True
-        )
     
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -156,18 +142,13 @@ async def lifespan(app: FastAPI):
             max_concurrency=2
         )
 
-        fault_gateway = AsyncLLMGateway(
-            provider=FaultInjectedProvider(),
-            max_attempts=3,
-            max_concurrency=2
-        )
-        
+
+
         gateways = {
-            "fault_injected_primary": fault_gateway,
             "gemini": gateway,
             "groq": groq_gateway
         }
-        
+
         runtime = HarnessRuntime(
             repository=repository,
             queue=queue,
