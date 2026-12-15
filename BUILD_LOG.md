@@ -2215,3 +2215,32 @@ Increased sandbox concurrency from 2 to 4 while retaining 100 logical sessions, 
 Increasing sandbox capacity improved observed throughput but did not produce proportional scaling. Other resource bottlenecks remain possible. Results represent individual benchmark runs, and total host memory was not measured.
 
 Next: Worker process-crash recovery under concurrent workload.
+
+## 2026-12-15 — Process-Crash Recovery Under Concurrent Load
+
+Implemented a chaos benchmark supervisor and independent crash-worker process to validate automatic recovery under concurrent workloads.
+
+### Verified Results
+
+- Both 10-session and 100-session chaos benchmarks passed.
+- Abruptly terminated an independent worker process after its first committed execution checkpoint.
+- All 100 session results independently verified.
+- Recovery latency: 5.156 seconds for 10 sessions and 5.901 seconds for 100 sessions.
+- Post-crash 100-session workload completed in 60.157 seconds.
+- Victim fencing token advanced from 1 to 2.
+- Victim database version advanced from 2 to 4.
+- Original committed execution history preserved.
+- 100 total successful Docker executions: one original victim execution and 99 survivor executions.
+- 199 simulated provider calls by the surviving runtime.
+- Zero repeated committed tool executions.
+- Zero lost sessions, pending deliveries or remaining execution leases.
+- Peak survivor provider concurrency: 5.
+- Peak survivor sandbox occupancy: 4.
+- Docker cleanup verified following the smoke test.
+- Full regression suite: 192 tests passed in 16.82 seconds.
+
+### Limitations
+
+The provider was simulated. The process was terminated after a committed checkpoint, not during Docker execution or an uncommitted external side effect. Exactly-once external execution is not guaranteed. The earlier intermittent fencing anomaly remains unresolved.
+
+Next: Integrated live provider and failover validation.
