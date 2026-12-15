@@ -2145,3 +2145,6 @@ Next: Provider and infrastructure observability dashboard.
 - Gzipped JavaScript bundle: 85.19 KB.
 
 Next: Integrated 100-session benchmarking and fault-injection experiments.
+
+
+RUN_DB_TESTS=1 RUN_COORD_TESTS=1 python -m pytest -q
