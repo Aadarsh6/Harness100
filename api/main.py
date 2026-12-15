@@ -55,7 +55,23 @@ from api.schemas import (
 from persistence.session_repository import SessionConflictError
 from fastapi import APIRouter
 
+from gateway.base import AsyncBaseProvider
+from gateway.errors import ProviderError
+
+
 @asynccontextmanager
+
+class FaultInjectedProvider(AsyncBaseProvider):
+
+    async def complete(self, messages, tools):
+
+        print("[FAULT INJECTION] Simulated HTTP 503")
+
+        raise ProviderError(
+            code="http_503",
+            retryable=True
+        )
+
 async def lifespan(app: FastAPI):
 
     load_dotenv()
