@@ -37,7 +37,7 @@ from sandbox.pool import AsyncSandboxPool
 
 from runtime.service import HarnessRuntime
 
-from example.sandbox_harness_demo import create_registry
+from agents.registry import create_agent_profiles
 
 from groq import AsyncGroq
 
@@ -149,15 +149,17 @@ async def lifespan(app: FastAPI):
             "groq": groq_gateway
         }
 
+        profiles = create_agent_profiles(sandbox_pool)
+
+        calculator_profile = profiles.get("calculator", 1)
+
         runtime = HarnessRuntime(
             repository=repository,
             queue=queue,
             lease_manager=leases,
             gateways=gateways,
             sandbox_pool=sandbox_pool,
-            registry_factory=lambda: create_registry(
-                sandbox_pool
-            ),
+            registry_factory=calculator_profile.create_registry,
             verifier=None,
             worker_count=2
         )
