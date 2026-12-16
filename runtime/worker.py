@@ -39,7 +39,8 @@ class PersistentWorker:
         verifier=None,
         lease_ttl_ms=5000,
         heartbeat_interval=1.0,
-        renew_timeout=0.75
+        renew_timeout=0.75,
+        profiles=None
     ):
 
         self.worker_id = worker_id
@@ -49,6 +50,14 @@ class PersistentWorker:
         self.gateways = gateways
 
         self.registry_factory = registry_factory
+
+        self.profiles = profiles
+
+        if profiles is None and registry_factory is None:
+            raise ValueError(
+                "A profile registry or tool factory is required"
+            )
+        
         self.verifier = verifier
 
         self.lease_ttl_ms = lease_ttl_ms
@@ -72,6 +81,31 @@ class PersistentWorker:
 
         if not renewed:
             raise LeaseLostError("Lease ownership lost")
+
+    def _create_registry(self, session):
+
+        if self.profiles is not None:
+
+            profile = self.profiles.get(
+                session["agent_type"],
+                session["agent_version"]
+            )
+
+            return profile.create_registry()
+
+        # Backward compatibility for existing benchmarks
+
+        agent_type = session.get("agent_type", "calculator")
+        agent_version = session.get("agent_version", 1)
+
+        if (agent_type, agent_version) != ("calculator", 1):
+
+            raise ValueError(
+                "Legacy factory supports only calculator v1"
+            )
+
+        return self.registry_factory()
+
 
     def _create_provider(self, session):
 
@@ -116,7 +150,7 @@ class PersistentWorker:
             )
 
         provider = self._create_provider(session)
-
+        registry = self._create_registry(session)
         # Confirm lease after reading the session snapshot
 
         await self._confirm_ownership(lease)
@@ -139,7 +173,7 @@ class PersistentWorker:
 
         harness = PersistentAsyncHarness(
             provider=provider,
-            registry=self.registry_factory(),
+            registry=registry,
             repository=self.repository
         )
 
