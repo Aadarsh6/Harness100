@@ -104,9 +104,53 @@ class HarnessRuntime:
     async def submit(
         self,
         task,
-        instructions,
-        max_steps=10
+        instructions=None,
+        max_steps=10,
+        agent_type="calculator",
+        agent_version=1
     ):
+
+        if (
+            not isinstance(agent_type, str)
+            or not agent_type.strip()
+        ):
+            raise ValueError("Invalid agent type")
+
+        if type(agent_version) is not int or agent_version < 1:
+            raise ValueError("Invalid agent version")
+
+        if self.profiles is not None:
+        
+            try:
+            
+                profile = self.profiles.get(
+                    agent_type,
+                    agent_version
+                )
+
+            except KeyError as error:
+            
+                raise ValueError(
+                    f"Unknown agent profile: "
+                    f"{agent_type} v{agent_version}"
+                ) from error
+
+            if instructions is None:
+            
+                instructions = profile.default_instructions
+
+        else:
+        
+            if (agent_type, agent_version) != ("calculator", 1):
+            
+                raise ValueError(
+                    "Legacy runtime supports only calculator v1"
+                )
+
+            if instructions is None:
+            
+                instructions = "Use available tools when needed."
+        
 
         if (
             self.state != "running"
@@ -119,7 +163,9 @@ class HarnessRuntime:
         session = await self.repository.create_session(
             task=task,
             instructions=instructions,
-            max_steps=max_steps
+            max_steps=max_steps,
+            agent_type=agent_type,
+            agent_version=agent_version
         )
 
         session_id = session["session_id"]
