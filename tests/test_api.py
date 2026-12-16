@@ -33,7 +33,9 @@ def api_client():
         "version": 3,
         "fencing_token": 1,
         "created_at": now,
-        "updated_at": now
+        "updated_at": now,
+        "agent_type": "calculator",
+        "agent_version": 1,
     }
 
     runtime = SimpleNamespace(
@@ -135,7 +137,9 @@ def test_submit_session(api_client):
     runtime.submit.assert_awaited_once_with(
         task="Calculate sum",
         instructions="Use available tools",
-        max_steps=5
+        max_steps=5,
+        agent_type="calculator",
+        agent_version=1
     )
 
 
