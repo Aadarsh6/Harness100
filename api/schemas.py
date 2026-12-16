@@ -17,11 +17,25 @@ class SessionCreate(BaseModel):
         max_length=10000
     )
 
-    instructions: str = Field(
-        default="Use available tools when needed.",
+    instructions: str | None = Field(
+        default=None,
         min_length=1,
         max_length=5000
     )
+
+    agent_type: str = Field(
+        default="calculator",
+        min_length=1,
+        max_length=100
+    )
+
+    agent_version: int = Field(
+        default=1,
+        strict=True,
+        ge=1,
+        le=2_147_483_647
+    )
+
 
     max_steps: int = Field(
         default=10,
@@ -60,6 +74,10 @@ class SessionSummary(BaseModel):
 
     status: SessionStatus
 
+    agent_type: str
+
+    agent_version: int
+
     completed_steps: int
 
     max_steps: int
@@ -89,3 +107,11 @@ class SessionPage(BaseModel):
     has_more: bool
 
     next_cursor: SessionCursor | None
+
+
+class AgentProfileInfo(BaseModel):
+
+    name: str
+    version: int
+    description: str
+    default_instructions: str
