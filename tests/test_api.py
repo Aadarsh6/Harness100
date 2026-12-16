@@ -15,6 +15,7 @@ from persistence.session_repository import (
     SessionConflictError
 )
 
+from unittest.mock import Mock
 
 @pytest.fixture
 def api_client():
@@ -332,3 +333,122 @@ def test_cancel_errors(api_client):
     )
 
     assert response.status_code == 404
+
+
+
+def test_list_profiles(api_client):
+
+    client, runtime, _ = api_client
+
+    runtime.list_profiles = Mock(
+        return_value=[
+            {
+                "name": "calculator",
+                "version": 1,
+                "description": "Calculator agent",
+                "default_instructions": "Use calculation tools."
+            }
+        ]
+    )
+
+    response = client.get("/profiles")
+
+    assert response.status_code == 200
+
+    profiles = response.json()
+
+    assert len(profiles) == 1
+    assert profiles[0]["name"] == "calculator"
+    assert profiles[0]["version"] == 1
+
+    runtime.list_profiles.assert_called_once()
+
+
+def test_submit_explicit_profile(api_client):
+
+    client, runtime, _ = api_client
+
+    response = client.post(
+        "/sessions",
+        json={
+            "task": "Find research papers",
+            "instructions": "Search academic sources",
+            "agent_type": "research",
+            "agent_version": 2,
+            "max_steps": 5
+        }
+    )
+
+    assert response.status_code == 202
+
+    runtime.submit.assert_awaited_once_with(
+        task="Find research papers",
+        instructions="Search academic sources",
+        agent_type="research",
+        agent_version=2,
+        max_steps=5
+    )
+
+
+def test_submit_without_instructions(api_client):
+
+    client, runtime, _ = api_client
+
+    response = client.post(
+        "/sessions",
+        json={
+            "task": "Calculate sum"
+        }
+    )
+
+    assert response.status_code == 202
+
+    runtime.submit.assert_awaited_once_with(
+        task="Calculate sum",
+        instructions=None,
+        agent_type="calculator",
+        agent_version=1,
+        max_steps=10
+    )
+
+
+def test_unknown_profile_returns_422(api_client):
+
+    client, runtime, _ = api_client
+
+    runtime.submit.side_effect = ValueError(
+        "Unknown agent profile: research v99"
+    )
+
+    response = client.post(
+        "/sessions",
+        json={
+            "task": "Research task",
+            "agent_type": "research",
+            "agent_version": 99
+        }
+    )
+
+    assert response.status_code == 422
+
+    assert response.json()["detail"] == (
+        "Unknown agent profile: research v99"
+    )
+
+
+def test_invalid_profile_version(api_client):
+
+    client, runtime, _ = api_client
+
+    response = client.post(
+        "/sessions",
+        json={
+            "task": "Calculate sum",
+            "agent_type": "calculator",
+            "agent_version": 0
+        }
+    )
+
+    assert response.status_code == 422
+
+    runtime.submit.assert_not_awaited()
