@@ -1,62 +1,74 @@
+
 import os
+
 import httpx2
 
+from contextlib import asynccontextmanager
+from datetime import datetime
+from uuid import UUID
+
 from dotenv import load_dotenv
+
+from fastapi import (
+    APIRouter,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    status
+)
 
 from openai import (
     AsyncOpenAI,
     DefaultAsyncHttpx2Client
 )
 
+from groq import AsyncGroq
+
+from agents.registry import create_agent_profiles
+
+from api.schemas import (
+    AgentProfileInfo,
+    SessionCreate,
+    SessionCreated,
+    SessionStatus,
+    SessionPage
+)
+
+from coordination.redis_client import redis_client
+from coordination.job_queue import RedisJobQueue
+from coordination.lease import RedisLeaseManager
+
 from gateway.providers.async_openai_provider import (
     AsyncOpenAICompatibleProvider
+)
+
+from gateway.providers.async_groq_provider import (
+    AsyncGroqProvider
 )
 
 from gateway.async_rate_limiter import (
     AsyncSlidingWindowRateLimiter
 )
 
-from gateway.rate_limiter import (
-    estimate_request_tokens
-)
-
-
-from contextlib import asynccontextmanager
-from uuid import UUID
-from fastapi import FastAPI, Request
-from fastapi import HTTPException, status
-from persistence.database import database_pool
-from persistence.session_repository import SessionRepository
-from api.schemas import SessionCreate, SessionCreated, AgentProfileInfo
-from coordination.redis_client import redis_client
-from coordination.job_queue import RedisJobQueue
-from coordination.lease import RedisLeaseManager
-
+from gateway.rate_limiter import estimate_request_tokens
 from gateway.async_gateway import AsyncLLMGateway
-from sandbox.pool import AsyncSandboxPool
+
+from persistence.database import database_pool
+
+from persistence.session_repository import (
+    SessionRepository,
+    SessionConflictError
+)
 
 from runtime.service import HarnessRuntime
-
-from agents.registry import create_agent_profiles
-
-from groq import AsyncGroq
-
-from gateway.providers.async_groq_provider import (
-    AsyncGroqProvider
-)
-
-from datetime import datetime
-from fastapi import Query
-
-from api.schemas import (
-    SessionStatus,
-    SessionPage
-)
-from persistence.session_repository import SessionConflictError
-from fastapi import APIRouter
+from sandbox.pool import AsyncSandboxPool
 
 
-    
+# --------------------------------------------------
+# Application lifecycle
+# --------------------------------------------------
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
@@ -74,7 +86,6 @@ async def lifespan(app: FastAPI):
             ),
             max_retries=0,
             timeout=30.0,
-
             http_client=DefaultAsyncHttpx2Client(
                 transport=httpx2.AsyncHTTPTransport(
                     local_address="0.0.0.0"
@@ -84,7 +95,7 @@ async def lifespan(app: FastAPI):
                     connect=5.0
                 )
             )
-                ) as gemini_client,
+        ) as gemini_client,
 
         AsyncGroq(
             api_key=os.environ["GROQ_API_KEY"],
@@ -93,16 +104,22 @@ async def lifespan(app: FastAPI):
         ) as groq_client
     ):
 
+        # Persistence and coordination
+
         repository = SessionRepository(db_pool)
 
         queue = RedisJobQueue(redis)
 
         leases = RedisLeaseManager(redis)
 
+        # Sandbox infrastructure
+
         sandbox_pool = AsyncSandboxPool(
             max_concurrency=2,
             max_queue_size=5
         )
+
+        # Gemini provider
 
         provider = AsyncOpenAICompatibleProvider(
             client=gemini_client,
@@ -123,6 +140,8 @@ async def lifespan(app: FastAPI):
             max_concurrency=2
         )
 
+        # Groq provider
+
         groq_provider = AsyncGroqProvider(
             client=groq_client,
             model=os.environ["GROQ_MODEL"]
@@ -142,15 +161,18 @@ async def lifespan(app: FastAPI):
             max_concurrency=2
         )
 
-
+        # Provider selection order
 
         gateways = {
             "gemini": gateway,
             "groq": groq_gateway
         }
 
+        # Built-in agent profiles
+
         profiles = create_agent_profiles(sandbox_pool)
 
+        # Persistent runtime
 
         runtime = HarnessRuntime(
             repository=repository,
@@ -177,9 +199,92 @@ async def lifespan(app: FastAPI):
             await runtime.close()
 
 
-
 router = APIRouter()
 
+
+# --------------------------------------------------
+# Health and infrastructure metrics
+# --------------------------------------------------
+
+@router.get("/health")
+async def health():
+
+    return {
+        "status": "alive",
+        "service": "Harness100"
+    }
+
+
+@router.get("/metrics")
+async def metrics(request: Request):
+
+    runtime = request.app.state.runtime
+
+    return await runtime.snapshot()
+
+
+# --------------------------------------------------
+# Agent profile discovery
+# --------------------------------------------------
+
+@router.get(
+    "/profiles",
+    response_model=list[AgentProfileInfo]
+)
+async def list_profiles(request: Request):
+
+    runtime = request.app.state.runtime
+
+    return runtime.list_profiles()
+
+
+# --------------------------------------------------
+# Session creation
+# --------------------------------------------------
+
+@router.post(
+    "/sessions",
+    response_model=SessionCreated,
+    status_code=status.HTTP_202_ACCEPTED
+)
+async def create_session(
+    body: SessionCreate,
+    request: Request
+):
+
+    runtime = request.app.state.runtime
+
+    if (
+        runtime.state != "running"
+        or any(task.done() for task in runtime.tasks)
+    ):
+
+        raise HTTPException(
+            status_code=503,
+            detail="Runtime unavailable"
+        )
+
+    try:
+
+        return await runtime.submit(
+            task=body.task,
+            instructions=body.instructions,
+            max_steps=body.max_steps,
+            agent_type=body.agent_type,
+            agent_version=body.agent_version
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        ) from error
+
+
+# --------------------------------------------------
+# Session listing and pagination
+# --------------------------------------------------
 
 @router.get(
     "/sessions",
@@ -234,6 +339,36 @@ async def list_sessions(
     )
 
 
+# --------------------------------------------------
+# Session details
+# --------------------------------------------------
+
+@router.get("/sessions/{session_id}")
+async def get_session(
+    session_id: UUID,
+    request: Request
+):
+
+    runtime = request.app.state.runtime
+
+    session = await runtime.get_session(
+        session_id
+    )
+
+    if session is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found"
+        )
+
+    return session
+
+
+# --------------------------------------------------
+# Session cancellation
+# --------------------------------------------------
+
 @router.post("/sessions/{session_id}/cancel")
 async def cancel_session(
     session_id: UUID,
@@ -269,81 +404,9 @@ async def cancel_session(
     }
 
 
-@router.post(
-    "/sessions",
-    response_model=SessionCreated,
-    status_code=status.HTTP_202_ACCEPTED
-)
-async def create_session(
-    body: SessionCreate,
-    request: Request
-):
-
-    runtime = request.app.state.runtime
-
-    if (
-        runtime.state != "running"
-        or any(task.done() for task in runtime.tasks)
-    ):
-        raise HTTPException(
-            status_code=503,
-            detail="Runtime unavailable"
-        )
-
-    return await runtime.submit(
-        task=body.task,
-        instructions=body.instructions,
-        max_steps=body.max_steps
-    )
-
-
-@router.get("/sessions/{session_id}")
-async def get_session(
-    session_id: UUID,
-    request: Request
-):
-
-    runtime = request.app.state.runtime
-
-    session = await runtime.get_session(
-        session_id
-    )
-
-    if session is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Session not found"
-        )
-
-    return session
-
-@router.get("/health")
-async def health():
-
-    return {
-        "status": "alive",
-        "service": "Harness100"
-    }
-
-@router.get(
-    "/profiles",
-    response_model=list[AgentProfileInfo]
-)
-async def list_profiles(request: Request):
-
-    runtime = request.app.state.runtime
-
-    return runtime.list_profiles()
-
-
-@router.get("/metrics")
-async def metrics(request: Request):
-
-    runtime = request.app.state.runtime
-
-    return await runtime.snapshot()
-
+# --------------------------------------------------
+# Application factory
+# --------------------------------------------------
 
 def create_app(lifespan_handler=lifespan):
 
