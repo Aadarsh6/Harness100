@@ -20,7 +20,8 @@ class HarnessRuntime:
         registry_factory,
         verifier=None,
         worker_count=2,
-        reconcile_interval=5.0
+        reconcile_interval=5.0,
+        profiles=None
     ):
 
         if type(worker_count) is not int or worker_count < 1:
@@ -34,6 +35,8 @@ class HarnessRuntime:
         self.sandbox_pool = sandbox_pool
         self.registry_factory = registry_factory
         self.verifier = verifier
+
+        self.profiles = profiles
 
         self.worker_count = worker_count
         self.reconcile_interval = reconcile_interval
@@ -70,6 +73,7 @@ class HarnessRuntime:
                 repository=self.repository,
                 gateways=self.gateways,
                 registry_factory=self.registry_factory,
+                profiles=self.profiles,
                 verifier=self.verifier
             )
 
