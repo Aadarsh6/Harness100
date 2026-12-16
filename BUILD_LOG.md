@@ -2339,3 +2339,15 @@ Next: Dynamic worker profile selection.
 - Full regression suite: 217 passing tests.
 
 Next: Profile-aware session submission and API integration.
+
+
+## 2026-12-16 — Profile-Aware Session Admission
+
+- Integrated agent profile validation into HarnessRuntime.submit().
+- Rejected unknown agent identities and versions before database insertion or Redis publication.
+- Added support for profile-specific default instructions.
+- Preserved explicit instructions and legacy calculator compatibility.
+- Added six automated tests.
+- Full regression suite: 223 passing tests.
+
+Next: Expose agent profile discovery and selection through FastAPI.
