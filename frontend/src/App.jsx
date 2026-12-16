@@ -1,152 +1,78 @@
-import InfrastructureMetrics from "./components/InfrastructureMetrics";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import {
-  Terminal,
-  Server,
-  Layers,
-  Activity,
-  Container,
-} from "lucide-react";
-
-import SessionDetails from "./components/SessionDetails";
-import SessionForm from "./components/SessionForm";
+import NewSessionDialog from "./components/NewSessionDialog";
+import Overview from "./components/Overview";
+import SessionDrawer from "./components/SessionDrawer";
 import SessionsTable from "./components/SessionsTable";
+import TopBar from "./components/TopBar";
+import { SectionHeading } from "./components/ui";
 
+import { useHashRoute } from "./hooks/useHashRoute";
+import { useMetricsHistory } from "./hooks/useMetricsHistory";
 import { useMetrics } from "./hooks/useRuntime";
-
-
-function MetricCard({ title, value, icon: Icon }) {
-  return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
-
-      <div className="flex items-center justify-between text-zinc-400">
-        <span className="text-sm">{title}</span>
-        <Icon size={18} />
-      </div>
-
-      <div className="mt-4 text-3xl font-semibold tabular-nums">
-        {value}
-      </div>
-
-    </div>
-  );
-}
-
+import { normalizeMetrics } from "./lib/status";
 
 export default function App() {
-
-  const [selectedSessionId, setSelectedSessionId] =
-    useState(null);
+  const route = useHashRoute();
+  const [composing, setComposing] = useState(false);
 
   const metricsQuery = useMetrics();
-
-  const metrics = metricsQuery.data ?? null;
-
-  const error = metricsQuery.error?.message ?? null;
-
-  const requests = Object.values(
-    metrics?.gateways ?? {}
-  ).reduce(
-    (total, gateway) => total + gateway.total_attempts,
-    0
+  const metrics = useMemo(
+    () => normalizeMetrics(metricsQuery.data),
+    [metricsQuery.data]
   );
+  const samples = useMetricsHistory(metrics, metricsQuery.dataUpdatedAt);
 
   return (
     <div className="min-h-screen">
+      <TopBar
+        view={route.view}
+        metricsQuery={metricsQuery}
+        onNew={() => setComposing(true)}
+      />
 
-      <header className="border-b border-zinc-800 px-8 py-5">
-
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-
-          <div className="flex items-center gap-3">
-
-            <Terminal className="text-lime-400" />
-
-            <h1 className="text-xl font-semibold">
-              Harness100
-            </h1>
-
-          </div>
-
-          <span className="text-sm text-zinc-400">
-            Agent Runtime
-          </span>
-
-        </div>
-
-      </header>
-
-      <main className="mx-auto max-w-7xl px-8 py-10">
-
-        <h2 className="text-3xl font-semibold">
-          Runtime overview
-        </h2>
-
-        <p className="mt-2 text-zinc-500">
-          Distributed execution and infrastructure metrics
-        </p>
-
-        {error && (
-          <div className="mt-6 rounded-lg border border-red-900 p-4 text-red-400">
-            {error}
-          </div>
+      <main className="mx-auto w-full max-w-[1280px] px-5 pb-24 pt-10 sm:px-8">
+        {route.view === "overview" ? (
+          <Overview
+            metrics={metrics}
+            samples={samples}
+            query={metricsQuery}
+            selectedId={route.sessionId}
+            onSelect={route.openSession}
+            onNew={() => setComposing(true)}
+          />
+        ) : (
+          <>
+            <SectionHeading
+              title="Sessions"
+              description="Every agent session, newest first. Select one to see what the agent did."
+            />
+            <SessionsTable
+              selectedId={route.sessionId}
+              onSelect={route.openSession}
+              onNew={() => setComposing(true)}
+            />
+          </>
         )}
-
-        {!metrics && !error && (
-          <p className="mt-8 text-zinc-500">
-            Connecting to runtime...
-          </p>
-        )}
-
-        {metrics && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-            <MetricCard
-              title="Running workers"
-              value={`${metrics.running_workers}/${metrics.configured_workers}`}
-              icon={Server}
-            />
-
-            <MetricCard
-              title="Pending jobs"
-              value={metrics.queue.pending_jobs}
-              icon={Layers}
-            />
-
-            <MetricCard
-              title="Provider requests"
-              value={requests}
-              icon={Activity}
-            />
-
-            <MetricCard
-              title="Sandbox executions"
-              value={metrics.sandbox.completed_executions}
-              icon={Container}
-            />
-
-          </div>
-        )}
-
-        <InfrastructureMetrics metrics={metrics} />
-
-<SessionForm />
-
-<SessionsTable
-  selectedSessionId={selectedSessionId}
-  onSelect={setSelectedSessionId}
-/>
-
-{selectedSessionId && (
-  <SessionDetails
-    key={selectedSessionId}
-    sessionId={selectedSessionId}
-    onClose={() => setSelectedSessionId(null)}
-  />
-)}
       </main>
 
+      {route.sessionId && (
+        <SessionDrawer
+          key={route.sessionId}
+          sessionId={route.sessionId}
+          onClose={route.closeSession}
+        />
+      )}
+
+      {composing && (
+        <NewSessionDialog
+          onClose={() => setComposing(false)}
+          onOpenSession={(id) => {
+            setComposing(false);
+            route.openSession(id);
+          }}
+        />
+      )}
     </div>
   );
 }

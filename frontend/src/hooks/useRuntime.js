@@ -1,10 +1,12 @@
 import {
+  keepPreviousData,
   useQuery,
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
 
 import { api } from "../lib/api";
+import { TERMINAL } from "../lib/status";
 
 export function useMetrics() {
   return useQuery({
@@ -19,6 +21,8 @@ export function useSessions(params = {}) {
     queryKey: ["sessions", params],
     queryFn: () => api.listSessions(params),
     refetchInterval: 3000,
+    // Keep the old page on screen while the next one loads
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -29,13 +33,8 @@ export function useCreateSession() {
     mutationFn: api.createSession,
 
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["metrics"],
-      });
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["metrics"] });
     },
   });
 }
@@ -43,22 +42,11 @@ export function useCreateSession() {
 export function useSession(sessionId) {
   return useQuery({
     queryKey: ["session", sessionId],
-
     queryFn: () => api.getSession(sessionId),
-
     enabled: Boolean(sessionId),
 
-    refetchInterval: (query) => {
-      const status = query.state.data?.status;
-
-      if (
-        ["completed", "failed", "cancelled"].includes(status)
-      ) {
-        return false;
-      }
-
-      return 2000;
-    },
+    refetchInterval: (query) =>
+      TERMINAL.includes(query.state.data?.status) ? false : 2000,
   });
 }
 
@@ -70,17 +58,9 @@ export function useCancelSession() {
 
     onSettled: async (_, __, sessionId) => {
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["session", sessionId],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["sessions"],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["metrics"],
-        }),
+        queryClient.invalidateQueries({ queryKey: ["session", sessionId] }),
+        queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+        queryClient.invalidateQueries({ queryKey: ["metrics"] }),
       ]);
     },
   });
