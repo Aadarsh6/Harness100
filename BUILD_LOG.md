@@ -2316,3 +2316,15 @@ Next: Persist agent profile identity and version in PostgreSQL.
 - All 206 regression tests passed.
 
 Next: Integrate profile persistence into SessionRepository.
+
+## 2026-12-16 — Agent Profile Persistence
+
+- Extended SessionRepository to persist agent_type and agent_version.
+- Preserved calculator v1 as the backward-compatible default.
+- Added profile identity and version validation.
+- Included profile information in session listings.
+- Verified profile identity survives execution ownership claims.
+- Added five parametrized test cases.
+- Full regression suite: 211 passing tests.
+
+Next: Dynamic worker profile selection.
