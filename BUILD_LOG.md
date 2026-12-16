@@ -2292,3 +2292,15 @@ Final persisted-result verification and post-cleanup regression testing remain p
 Agent profiles are currently independent of the persistent runtime.
 
 Next: Register the calculator as the first official agent profile and remove the production application's dependency on example code.
+
+## 2026-12-16 — Built-in Agent Profiles
+
+- Created a dedicated agents package for application-specific configurations.
+- Implemented the calculator agent profile and tool registry factory.
+- Introduced centralized registration of built-in agent profiles.
+- Removed the API's dependency on example code for tool registry creation.
+- Preserved independent tool registries for individual sessions.
+- All four new profile tests passed.
+- Full regression suite: 206 passing tests.
+
+Next: Persist agent profile identity and version in PostgreSQL.
