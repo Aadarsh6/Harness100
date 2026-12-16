@@ -2304,3 +2304,15 @@ Next: Register the calculator as the first official agent profile and remove the
 - Full regression suite: 206 passing tests.
 
 Next: Persist agent profile identity and version in PostgreSQL.
+
+
+## 2026-12-16 — Agent Profile Database Migration
+
+- Added migration 003_agent_profiles.sql.
+- Introduced agent_type and agent_version columns.
+- Added database constraints for valid profile identities and positive versions.
+- Preserved backward compatibility using calculator v1 as the default.
+- Verified successful migration and migration-runner idempotency.
+- All 206 regression tests passed.
+
+Next: Integrate profile persistence into SessionRepository.
