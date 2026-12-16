@@ -27,7 +27,7 @@ from fastapi import FastAPI, Request
 from fastapi import HTTPException, status
 from persistence.database import database_pool
 from persistence.session_repository import SessionRepository
-from api.schemas import SessionCreate, SessionCreated
+from api.schemas import SessionCreate, SessionCreated, AgentProfileInfo
 from coordination.redis_client import redis_client
 from coordination.job_queue import RedisJobQueue
 from coordination.lease import RedisLeaseManager
@@ -325,6 +325,16 @@ async def health():
         "status": "alive",
         "service": "Harness100"
     }
+
+@router.get(
+    "/profiles",
+    response_model=list[AgentProfileInfo]
+)
+async def list_profiles(request: Request):
+
+    runtime = request.app.state.runtime
+
+    return runtime.list_profiles()
 
 
 @router.get("/metrics")
