@@ -32,18 +32,32 @@ class SessionRepository:
 
         return session
 
+
     async def create_session(
         self,
         task,
         instructions,
-        max_steps=10
+        max_steps=10,
+        agent_type="calculator",
+        agent_version=1
     ):
 
         if type(max_steps) is not int or max_steps < 1:
-
             raise ValueError(
                 "max_steps must be a positive integer"
             )
+
+        if (
+            not isinstance(agent_type, str)
+            or not agent_type.strip()
+        ):
+            raise ValueError("Invalid agent type")
+
+        if (
+            type(agent_version) is not int
+            or agent_version < 1
+        ):
+            raise ValueError("Invalid agent version")
 
         session_id = uuid4()
 
@@ -69,19 +83,27 @@ class SessionRepository:
                     task,
                     instructions,
                     messages,
-                    max_steps
+                    max_steps,
+                    agent_type,
+                    agent_version
                 )
-                VALUES ($1, $2, $3, $4::jsonb, $5)
+                VALUES (
+                    $1, $2, $3, $4::jsonb,
+                    $5, $6, $7
+                )
                 RETURNING *
                 """,
                 session_id,
                 task,
                 instructions,
                 json.dumps(messages),
-                max_steps
+                max_steps,
+                agent_type,
+                agent_version
             )
 
         return self._decode_session(row)
+
 
 
     async def reclaim_interrupted_session(
