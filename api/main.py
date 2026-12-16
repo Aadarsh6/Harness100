@@ -151,17 +151,17 @@ async def lifespan(app: FastAPI):
 
         profiles = create_agent_profiles(sandbox_pool)
 
-        calculator_profile = profiles.get("calculator", 1)
 
         runtime = HarnessRuntime(
             repository=repository,
             queue=queue,
             lease_manager=leases,
             gateways=gateways,
+            registry_factory=None,
             sandbox_pool=sandbox_pool,
-            registry_factory=calculator_profile.create_registry,
             verifier=None,
-            worker_count=2
+            worker_count=2,
+            profiles=profiles
         )
 
         app.state.runtime = runtime
