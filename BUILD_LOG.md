@@ -2328,3 +2328,14 @@ Next: Integrate profile persistence into SessionRepository.
 - Full regression suite: 211 passing tests.
 
 Next: Dynamic worker profile selection.
+
+## 2026-12-16 — Dynamic Worker Profile Selection
+
+- Integrated AgentProfileRegistry into HarnessRuntime and PersistentWorker.
+- Workers resolve tool registries using persisted agent identity and version.
+- Preserved backward compatibility with existing calculator benchmarks.
+- Prevented silent fallback to an unrelated profile.
+- Added six tests covering profile resolution, version selection, registry independence and invalid configurations.
+- Full regression suite: 217 passing tests.
+
+Next: Profile-aware session submission and API integration.
