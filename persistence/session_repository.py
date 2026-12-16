@@ -183,7 +183,9 @@ class SessionRepository:
                     version,
                     fencing_token,
                     created_at,
-                    updated_at
+                    updated_at,
+                    agent_type,
+                    agent_version
 
                 FROM sessions
 
