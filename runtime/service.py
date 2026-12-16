@@ -101,6 +101,23 @@ class HarnessRuntime:
             f"{self.worker_count} workers"
         )
 
+    def list_profiles(self):
+
+        if self.profiles is None:
+            return []
+
+        return [
+            {
+                "name": profile.name,
+                "version": profile.version,
+                "description": profile.description,
+                "default_instructions": (
+                    profile.default_instructions
+                )
+            }
+            for profile in self.profiles.list_profiles()
+        ]
+
     async def submit(
         self,
         task,
