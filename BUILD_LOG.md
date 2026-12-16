@@ -2277,3 +2277,18 @@ Next: Controlled primary-provider failure and automatic fallback validation.
 This experiment verifies controlled primary-provider failure and automatic fallback through the integrated persistent runtime, rather than an actual provider outage.
 
 Final persisted-result verification and post-cleanup regression testing remain pending.
+
+## 2026-12-16 — Agent Profile Abstraction
+
+- Implemented immutable AgentProfile configurations.
+- Implemented AgentProfileRegistry using composite name/version keys.
+- Added support for multiple agent types and profile versions.
+- Introduced factory-based creation of independent tool registries.
+- Added duplicate registration and unknown profile validation.
+- All 10 new tests passed.
+- Full regression suite increased from 192 to 202 passing tests.
+- Reorganized the frontend dashboard into dedicated components, hooks and utility modules.
+
+Agent profiles are currently independent of the persistent runtime.
+
+Next: Register the calculator as the first official agent profile and remove the production application's dependency on example code.
