@@ -2351,3 +2351,30 @@ Next: Profile-aware session submission and API integration.
 - Full regression suite: 223 passing tests.
 
 Next: Expose agent profile discovery and selection through FastAPI.
+
+
+## 2026-12-16 — Profile-Aware API Integration
+
+- Implemented GET /profiles for dynamic agent discovery.
+- Extended POST /sessions to accept agent identity and version.
+- Exposed persisted profile information in session listings.
+- Verified HTTP 422 rejection of unknown profiles.
+- Verified profile-specific default instructions.
+- Updated existing API test expectations for the extended contract.
+- Full regression suite: 223 passing tests.
+
+### Live Execution Bug and Resolution
+
+- Encountered NotImplementedError during Docker tool execution when running FastAPI with Uvicorn reload enabled on Windows.
+- The LLM independently calculated the correct answer despite tool failure, highlighting the distinction between execution completion and tool success.
+- Restarted Uvicorn without reload.
+- Subsequent Docker execution succeeded with exit code 0.
+- Independently confirmed the correct result of 180300.
+- Completed two successful Gemini requests using 330 reported tokens.
+- Persisted calculator v1, two completed steps, fencing token 1 and database version 3.
+- Session duration: 10.09 seconds.
+- Zero pending Redis deliveries or active sandbox executions.
+
+The successful restart supports the suspected Windows asyncio subprocess compatibility issue; the exact event-loop type was not independently confirmed.
+
+Next: Dedicated API profile tests and frontend integration.
