@@ -1,47 +1,39 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const MAX_SAMPLES = 150; // about five minutes at a 2 second poll
+const MAX_SAMPLES = 150;
 
-/**
- * /metrics only returns a snapshot, so the charts are built from samples
- * collected in this browser while the page is open.
- */
 export function useMetricsHistory(metrics, updatedAt) {
   const [samples, setSamples] = useState([]);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(0);
 
-  useEffect(() => {
-    if (!metrics || !updatedAt) return;
+  if (metrics && updatedAt && updatedAt !== lastUpdatedAt) {
+    setLastUpdatedAt(updatedAt);
 
-    setSamples((previous) => {
-      if (previous.length && previous[previous.length - 1].t === updatedAt) {
-        return previous;
-      }
+    const gateways = {};
 
-      const gateways = {};
-      for (const p of metrics.providers) {
-        gateways[p.name] = {
-          attempts: p.attempts,
-          failed: p.failed,
-          latency: p.latency,
-          tokensIn: p.tokensIn,
-          tokensOut: p.tokensOut,
-        };
-      }
+    for (const p of metrics.providers) {
+      gateways[p.name] = {
+        attempts: p.attempts,
+        failed: p.failed,
+        latency: p.latency,
+        tokensIn: p.tokensIn,
+        tokensOut: p.tokensOut,
+      };
+    }
 
-      const next = [
-        ...previous,
-        {
-          t: updatedAt,
-          pending: metrics.queue.pending,
-          active: metrics.sandbox.active,
-          waiting: metrics.sandbox.waiting,
-          gateways,
-        },
-      ];
+    const next = [
+      ...samples,
+      {
+        t: updatedAt,
+        pending: metrics.queue.pending,
+        active: metrics.sandbox.active,
+        waiting: metrics.sandbox.waiting,
+        gateways,
+      },
+    ];
 
-      return next.length > MAX_SAMPLES ? next.slice(-MAX_SAMPLES) : next;
-    });
-  }, [metrics, updatedAt]);
+    setSamples(next.slice(-MAX_SAMPLES));
+  }
 
   return samples;
 }
