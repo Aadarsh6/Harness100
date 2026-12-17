@@ -292,7 +292,7 @@ class PersistentWorker:
                         "[WORKER ERROR]",
                         type(error).__name__
                     )
-                    
+                    traceback.print_exc()
 
                     await pause(error_backoff)
 
