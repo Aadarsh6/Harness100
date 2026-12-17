@@ -4,6 +4,11 @@ from gateway.errors import ProviderError
 from runtime.async_harness import AsyncHarness
 from persistence.session_repository import SessionConflictError
 
+from runtime.context_budget import build_research_context
+
+from gateway.rate_limiter import estimate_request_tokens
+
+
 class PersistentAsyncHarness(AsyncHarness):
 
     def __init__(
@@ -197,24 +202,37 @@ class PersistentAsyncHarness(AsyncHarness):
 
             print(f"\n[PERSISTENT HARNESS] Step {step}")
 
-            try:
+            tools = self.registry.get_schemas()
 
-                response = await self.provider.complete(
+            model_messages = messages
+
+            if session.get("agent_type") == "research":
+
+                model_messages = build_research_context(
                     messages=messages,
-                    tools=self.registry.get_schemas()
+                    tools=tools
                 )
 
-            except ProviderError as error:
+                if model_messages != messages:
 
-                failed = await self.repository.fail_provider(
-                    session_id=session_id,
-                    expected_version=version,
-                    completed_steps=step - 1,
-                    error_code=error.code,
-                    fencing_token=fencing_token
+                    print(
+                        "[CONTEXT] Tokens before:",
+                        estimate_request_tokens(
+                            messages, tools
+                        )
+                    )
+
+            print(
+                "[CONTEXT] Tokens after:",
+                estimate_request_tokens(
+                    model_messages, tools
                 )
+            )
 
-                return failed["result"]
+            response = await self.provider.complete(
+                messages=model_messages,
+                tools=tools
+            )
 
             # 3. Preserve assistant message and metadata
 
