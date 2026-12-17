@@ -8,6 +8,7 @@ import { useNow } from "../hooks/useNow";
 import { cn, fmtDuration, timeAgo, titleCase } from "../lib/format";
 import { STATUS, TERMINAL } from "../lib/status";
 import CitationValidation from "./CitationValidation";
+import ResearchReport from "./ResearchReport";
 
 function parseJSON(value) {
   if (typeof value !== "string") return value;
@@ -455,11 +456,15 @@ export default function SessionDrawer({ sessionId, onClose }) {
       validation={result.citation_validation}
     />
 
-    {answerKey && (
-      <p className="mt-3 max-w-[68ch] whitespace-pre-wrap text-[15px] leading-relaxed">
-        {result[answerKey]}
-      </p>
-    )}
+{answerKey && (
+  session.agent_type === "research" ? (
+    <ResearchReport content={result[answerKey]} />
+  ) : (
+    <p className="mt-3 max-w-[68ch] whitespace-pre-wrap text-[15px] leading-relaxed">
+      {result[answerKey]}
+    </p>
+  )
+)}
 
     <details className="mt-3" open={!answerKey}>
       <summary className="cursor-pointer text-xs text-fg-3 hover:text-fg-2">
