@@ -6,6 +6,7 @@ from runtime.context_budget import build_research_context
 
 from persistence.session_repository import SessionConflictError
 
+from research.citations import validate_citations
 
 class PersistentAsyncHarness(AsyncHarness):
 
@@ -268,6 +269,25 @@ class PersistentAsyncHarness(AsyncHarness):
                     step,
                     verifier
                 )
+
+                if (
+                    session.get("agent_type") == "research"
+                    and response.finish_reason == "stop"
+                    and isinstance(result["output"], str)
+                    and result["output"].strip()
+                ):
+
+                    result["citation_validation"] = (
+                        validate_citations(
+                            output=result["output"],
+                            messages=messages
+                        )
+                    )
+
+                    print(
+                        "[CITATIONS]",
+                        result["citation_validation"]["status"]
+                    )
 
             else:
 
