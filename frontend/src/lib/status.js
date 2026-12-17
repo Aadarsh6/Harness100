@@ -86,46 +86,94 @@ export function deriveHealth(metrics, error) {
           issues: [
             "Check that the API is running and that the dev proxy points at it.",
           ],
+          providerWarnings: [],
         }
       : {
           level: "connecting",
           headline: "Connecting to the runtime",
           summary: "Waiting for the first metrics snapshot.",
           issues: [],
+          providerWarnings: [],
         };
   }
 
-  const { workers, queue, sandbox, providers, reconcilerRunning } = metrics;
+  const {
+    workers,
+    queue,
+    sandbox,
+    providers,
+    reconcilerRunning,
+  } = metrics;
+
   const issues = [];
+  const providerWarnings = [];
+
+  // Current infrastructure health
+
+  if (error) {
+    issues.push(
+      "Metrics refresh failed. Showing the last available snapshot."
+    );
+  }
 
   if (workers.configured > 0 && workers.running === 0) {
-    issues.push("No workers are running, so no session can make progress.");
+    issues.push(
+      "No workers are running, so no session can make progress."
+    );
   } else if (workers.running < workers.configured) {
     const down = workers.configured - workers.running;
+
     issues.push(
-      `${down} of ${workers.configured} workers ${down === 1 ? "is" : "are"} down. Capacity is reduced.`
+      `${down} of ${workers.configured} workers ${
+        down === 1 ? "is" : "are"
+      } down. Capacity is reduced.`
     );
   }
 
   if (!reconcilerRunning) {
-    issues.push("The reconciler is stopped. Stalled sessions won't be recovered.");
-  }
-
-  if (sandbox.maxQueue > 0 && sandbox.waiting >= sandbox.maxQueue) {
-    issues.push("The sandbox queue is full. New code executions may be rejected.");
-  }
-
-  const attempts = providers.reduce((sum, p) => sum + p.attempts, 0);
-  const failed = providers.reduce((sum, p) => sum + p.failed, 0);
-  if (attempts >= 5 && failed / attempts > 0.25) {
     issues.push(
-      `${Math.round((failed / attempts) * 100)}% of model calls have failed since the runtime started.`
+      "The reconciler is stopped. Automatic repair of missing queue jobs is unavailable."
+    );
+  }
+
+  if (
+    sandbox.maxQueue > 0 &&
+    sandbox.waiting >= sandbox.maxQueue
+  ) {
+    issues.push(
+      "The sandbox queue is full. New code executions may be rejected."
+    );
+  }
+
+  // Historical provider reliability
+
+  const attempts = providers.reduce(
+    (sum, p) => sum + p.attempts,
+    0
+  );
+
+  const failed = providers.reduce(
+    (sum, p) => sum + p.failed,
+    0
+  );
+
+  if (attempts >= 5 && failed / attempts > 0.25) {
+    providerWarnings.push(
+      `${failed} of ${attempts} model attempts (${Math.round(
+        (failed / attempts) * 100
+      )}%) have failed since the runtime started.`
     );
   }
 
   const sentence = [
-    `${workers.running} of ${workers.configured} ${workers.configured === 1 ? "worker is" : "workers are"} running.`,
+    `${workers.running} of ${workers.configured} ${
+      workers.configured === 1
+        ? "worker is"
+        : "workers are"
+    } running.`,
+
     `${plural(queue.pending, "job")} pending.`,
+
     sandbox.maxConcurrency > 0
       ? `The sandbox is using ${sandbox.active} of ${sandbox.maxConcurrency} slots.`
       : null,
@@ -134,10 +182,30 @@ export function deriveHealth(metrics, error) {
     .join(" ");
 
   if (workers.configured > 0 && workers.running === 0) {
-    return { level: "critical", headline: "Runtime is not processing work", summary: sentence, issues };
+    return {
+      level: "critical",
+      headline: "Runtime is not processing work",
+      summary: sentence,
+      issues,
+      providerWarnings,
+    };
   }
+
   if (issues.length) {
-    return { level: "degraded", headline: "Runtime is degraded", summary: sentence, issues };
+    return {
+      level: "degraded",
+      headline: "Runtime infrastructure is degraded",
+      summary: sentence,
+      issues,
+      providerWarnings,
+    };
   }
-  return { level: "healthy", headline: "Runtime is healthy", summary: sentence, issues };
+
+  return {
+    level: "healthy",
+    headline: "Runtime infrastructure is healthy",
+    summary: sentence,
+    issues,
+    providerWarnings,
+  };
 }
