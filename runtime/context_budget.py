@@ -16,9 +16,25 @@ ABSTRACT_LIMITS = (
 )
 
 
+RESEARCH_FIELDS = {
+    "search_papers": (
+        "papers",
+        "abstract",
+        "abstract_truncated"
+    ),
+
+    "search_web": (
+        "results",
+        "content",
+        "content_truncated"
+    )
+}
+
+
 def _research_results(messages):
 
     results = []
+
     calls = {}
 
     for message in messages:
@@ -34,22 +50,39 @@ def _research_results(messages):
 
             call_id = message.get("tool_call_id")
 
-            if calls.get(call_id) != "search_papers":
+            tool_name = calls.get(call_id)
+
+            fields = RESEARCH_FIELDS.get(tool_name)
+
+            if fields is None:
+
                 continue
+
+            collection, text_field, truncated_flag = fields
 
             try:
 
                 payload = json.loads(message["content"])
 
             except (ValueError, TypeError, KeyError):
+
                 continue
 
             if (
                 isinstance(payload, dict)
-                and isinstance(payload.get("papers"), list)
+                and isinstance(
+                    payload.get(collection),
+                    list
+                )
             ):
 
-                results.append((message, payload))
+                results.append((
+                    message,
+                    payload,
+                    collection,
+                    text_field,
+                    truncated_flag
+                ))
 
     return results
 
@@ -77,9 +110,9 @@ def build_research_context(
 
     results = _research_results(projected)
 
-    # First, remove unnecessary JSON whitespace and escaping.
+    # First, remove unnecessary JSON whitespace.
 
-    for message, payload in results:
+    for message, payload, _, _, _ in results:
 
         message["content"] = json.dumps(
             payload,
@@ -95,27 +128,34 @@ def build_research_context(
 
     for max_chars in ABSTRACT_LIMITS:
 
-        for message, payload in results:
+        for (
+            message,
+            payload,
+            collection,
+            text_field,
+            truncated_flag
+        ) in results:
 
             changed = False
 
-            for paper in payload["papers"]:
+            for source in payload[collection]:
 
-                if not isinstance(paper, dict):
+                if not isinstance(source, dict):
+
                     continue
 
-                abstract = paper.get("abstract")
+                content = source.get(text_field)
 
                 if (
-                    isinstance(abstract, str)
-                    and len(abstract) > max_chars
+                    isinstance(content, str)
+                    and len(content) > max_chars
                 ):
 
-                    paper["abstract"] = (
-                        abstract[:max_chars].rstrip()
+                    source[text_field] = (
+                        content[:max_chars].rstrip()
                     )
 
-                    paper["abstract_truncated"] = True
+                    source[truncated_flag] = True
 
                     changed = True
 
