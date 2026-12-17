@@ -65,3 +65,12 @@ export function useCancelSession() {
     },
   });
 }
+
+
+export function useProfiles() {
+  return useQuery({
+    queryKey: ["profiles"],
+    queryFn: api.profiles,
+    staleTime: 60_000,
+  });
+}
