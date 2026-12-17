@@ -6,7 +6,10 @@ const FOCUSABLE =
 /** Escape to close, Tab stays inside, page scroll locked, focus restored on close. */
 export function useDialog(ref, onClose, initialFocus) {
   const closeRef = useRef(onClose);
+
+useEffect(() => {
   closeRef.current = onClose;
+}, [onClose]);
 
   useEffect(() => {
     const node = ref.current;
