@@ -7,6 +7,7 @@ import { useDialog } from "../hooks/useDialog";
 import { useNow } from "../hooks/useNow";
 import { cn, fmtDuration, timeAgo, titleCase } from "../lib/format";
 import { STATUS, TERMINAL } from "../lib/status";
+import CitationValidation from "./CitationValidation";
 
 function parseJSON(value) {
   if (typeof value !== "string") return value;
@@ -437,32 +438,41 @@ export default function SessionDrawer({ sessionId, onClose }) {
                 </p>
               )}
 
-              {result && (
-                <div className="mt-8 rounded-lg border border-line bg-sunken p-5">
-                  <h3 className="text-[15px] font-medium">Final result</h3>
+{result && (
+  <div className="mt-8 rounded-lg border border-line bg-sunken p-5">
 
-                  {result.status && (
-                    <p className="mt-1 text-[13px] text-fg-2">
-                      Outcome: {String(result.status)}
-                    </p>
-                  )}
+    <h3 className="text-[15px] font-medium">
+      Final result
+    </h3>
 
-                  {answerKey && (
-                    <p className="mt-3 max-w-[68ch] whitespace-pre-wrap text-[15px] leading-relaxed">
-                      {result[answerKey]}
-                    </p>
-                  )}
+    {result.status && (
+      <p className="mt-1 text-[13px] text-fg-2">
+        Outcome: {String(result.status)}
+      </p>
+    )}
 
-                  <details className="mt-3" open={!answerKey}>
-                    <summary className="cursor-pointer text-xs text-fg-3 hover:text-fg-2">
-                      {answerKey ? "Show full result" : "Result data"}
-                    </summary>
-                    <div className="mt-2">
-                      <CodeBlock label="JSON" value={result} />
-                    </div>
-                  </details>
-                </div>
-              )}
+    <CitationValidation
+      validation={result.citation_validation}
+    />
+
+    {answerKey && (
+      <p className="mt-3 max-w-[68ch] whitespace-pre-wrap text-[15px] leading-relaxed">
+        {result[answerKey]}
+      </p>
+    )}
+
+    <details className="mt-3" open={!answerKey}>
+      <summary className="cursor-pointer text-xs text-fg-3 hover:text-fg-2">
+        {answerKey ? "Show full result" : "Result data"}
+      </summary>
+
+      <div className="mt-2">
+        <CodeBlock label="JSON" value={result} />
+      </div>
+    </details>
+
+  </div>
+)}
 
               <p className="mt-8 text-xs text-fg-3">
                 Last updated {new Date(session.updated_at).toLocaleString()}
