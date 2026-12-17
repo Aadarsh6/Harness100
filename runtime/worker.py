@@ -130,7 +130,13 @@ class PersistentWorker:
         )
 
         if session is None:
-            raise RuntimeError("Session does not exist")
+
+            print(
+                "[WORKER] Orphaned job detected:",
+                job.session_id
+            )
+        
+            return
 
         # Duplicate delivery of a finished session
 
@@ -427,21 +433,31 @@ class PersistentWorker:
             
                 print("[WORKER] Session already terminal")
 
-            # 3. Independently verify durable final state
+                        # 3. Independently verify durable final state
 
             stored = await self.repository.get_session(
                 job.session_id
             )
 
-            if (
-                stored is None
-                or stored["status"] not in TERMINAL_STATES
-            ):
+            if stored is None:
+
+                # Confirm ownership before acknowledging
+                # an orphaned job.
+
+                await self._confirm_ownership(lease)
+
+                print(
+                    "[WORKER] Acknowledging orphaned job:",
+                    job.message_id
+                )
+
+            elif stored["status"] not in TERMINAL_STATES:
+
                 raise RuntimeError(
                     "Cannot acknowledge unfinished session"
                 )
 
-            # 4. Acknowledge only after terminal commit
+            # 4. Acknowledge terminal or orphaned job
 
             await self.queue.acknowledge(
                 job.message_id
