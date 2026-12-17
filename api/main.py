@@ -65,6 +65,7 @@ from runtime.service import HarnessRuntime
 from sandbox.pool import AsyncSandboxPool
 
 from tools.academic_search import AsyncAcademicSearch
+from tools.web_search import AsyncWebSearch
 
 # --------------------------------------------------
 # Application lifecycle
@@ -187,9 +188,15 @@ async def lifespan(app: FastAPI):
             mailto=os.getenv("CROSSREF_EMAIL")
         )
 
+        web_search = AsyncWebSearch(
+            client=research_client,
+            api_key=os.getenv("TAVILY_API_KEY")
+        )
+
         profiles = create_agent_profiles(
             sandbox_pool=sandbox_pool,
-            academic_search=academic_search
+            academic_search=academic_search,
+            web_search=web_search
         )
 
         # Persistent runtime
