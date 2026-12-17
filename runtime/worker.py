@@ -1,5 +1,6 @@
 
 import asyncio
+import traceback
 
 from coordination.heartbeat import (
     run_with_lease,
@@ -291,6 +292,7 @@ class PersistentWorker:
                         "[WORKER ERROR]",
                         type(error).__name__
                     )
+                    
 
                     await pause(error_backoff)
 

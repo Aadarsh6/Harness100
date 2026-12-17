@@ -1,12 +1,10 @@
-
 from gateway.errors import ProviderError
+from gateway.rate_limiter import estimate_request_tokens
 
 from runtime.async_harness import AsyncHarness
-from persistence.session_repository import SessionConflictError
-
 from runtime.context_budget import build_research_context
 
-from gateway.rate_limiter import estimate_request_tokens
+from persistence.session_repository import SessionConflictError
 
 
 class PersistentAsyncHarness(AsyncHarness):
@@ -63,7 +61,6 @@ class PersistentAsyncHarness(AsyncHarness):
             "steps": step
         }
 
-    
     async def run_session(
         self,
         session_id,
@@ -146,7 +143,6 @@ class PersistentAsyncHarness(AsyncHarness):
             verifier
         )
 
-    
     async def run_claimed_session(
         self,
         session,
@@ -175,7 +171,6 @@ class PersistentAsyncHarness(AsyncHarness):
             verifier
         )
 
-
     async def _run_committed(
         self,
         session,
@@ -192,8 +187,7 @@ class PersistentAsyncHarness(AsyncHarness):
 
         max_steps = session["max_steps"]
 
-
-        # 2. Agent execution loop
+        # 1. Agent execution loop
 
         for step in range(
             session["completed_steps"] + 1,
@@ -202,39 +196,56 @@ class PersistentAsyncHarness(AsyncHarness):
 
             print(f"\n[PERSISTENT HARNESS] Step {step}")
 
-            tools = self.registry.get_schemas()
+            # 2. Prepare context and execute provider
 
-            model_messages = messages
+            try:
 
-            if session.get("agent_type") == "research":
+                tools = self.registry.get_schemas()
 
-                model_messages = build_research_context(
-                    messages=messages,
+                model_messages = messages
+
+                if session.get("agent_type") == "research":
+
+                    model_messages = build_research_context(
+                        messages=messages,
+                        tools=tools
+                    )
+
+                    if model_messages != messages:
+
+                        print(
+                            "[CONTEXT] Tokens before:",
+                            estimate_request_tokens(
+                                messages, tools
+                            )
+                        )
+
+                        print(
+                            "[CONTEXT] Tokens after:",
+                            estimate_request_tokens(
+                                model_messages, tools
+                            )
+                        )
+
+                response = await self.provider.complete(
+                    messages=model_messages,
                     tools=tools
                 )
 
-                if model_messages != messages:
+            except ProviderError as error:
 
-                    print(
-                        "[CONTEXT] Tokens before:",
-                        estimate_request_tokens(
-                            messages, tools
-                        )
-                    )
-
-            print(
-                "[CONTEXT] Tokens after:",
-                estimate_request_tokens(
-                    model_messages, tools
+                failed = await self.repository.fail_provider(
+                    session_id=session_id,
+                    expected_version=version,
+                    completed_steps=step - 1,
+                    error_code=error.code,
+                    fencing_token=fencing_token
                 )
-            )
 
-            response = await self.provider.complete(
-                messages=model_messages,
-                tools=tools
-            )
+                return failed["result"]
 
             # 3. Preserve assistant message and metadata
+            # Append to original history, not compacted context
 
             messages.append(response.to_message())
 
