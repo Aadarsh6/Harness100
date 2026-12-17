@@ -56,6 +56,8 @@ async function request(path, options = {}) {
 export const api = {
   health: () => request("/health"),
 
+  profiles: () => request("/profiles"),
+  
   metrics: () => request("/metrics"),
 
   listSessions: (params = {}) => {
