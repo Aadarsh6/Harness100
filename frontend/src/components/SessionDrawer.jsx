@@ -277,6 +277,20 @@ export default function SessionDrawer({ sessionId, onClose }) {
                 <CopyButton text={session.session_id} label="Copy session ID" />
               </p>
 
+              {session.agent_type && (
+  <div className="mt-3 flex items-center gap-2">
+    <span className="text-xs text-fg-3">
+      Agent
+    </span>
+
+    <span className="rounded-md border border-line bg-raised px-2.5 py-1 text-xs text-fg">
+      {titleCase(session.agent_type)}
+      {" · v"}
+      {session.agent_version}
+    </span>
+  </div>
+)}
+
               {canCancel && !cancel.isSuccess && (
                 <div className="mt-5">
                   {!confirming ? (
