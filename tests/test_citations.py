@@ -170,7 +170,7 @@ def test_url_punctuation():
 
     assert result["matched_urls"] == [url]
 
-    WEB_URL = "https://redis.io/docs/"
+WEB_URL = "https://redis.io/docs/"
 
 
 def make_web_messages(urls, success=True):
