@@ -10,6 +10,11 @@ URL_PATTERN = re.compile(
 
 def extract_retrieved_urls(messages):
 
+    collections = {
+        "search_papers": "papers",
+        "search_web": "results"
+    }
+
     urls = set()
 
     calls = {}
@@ -34,7 +39,11 @@ def extract_retrieved_urls(messages):
 
             call_id = message.get("tool_call_id")
 
-            if calls.pop(call_id, None) != "search_papers":
+            tool_name = calls.pop(call_id, None)
+
+            collection = collections.get(tool_name)
+
+            if collection is None:
 
                 continue
 
@@ -54,19 +63,19 @@ def extract_retrieved_urls(messages):
 
                 continue
 
-            papers = payload.get("papers")
+            sources = payload.get(collection)
 
-            if not isinstance(papers, list):
+            if not isinstance(sources, list):
 
                 continue
 
-            for paper in papers:
+            for source in sources:
 
-                if not isinstance(paper, dict):
+                if not isinstance(source, dict):
 
                     continue
 
-                url = paper.get("url")
+                url = source.get("url")
 
                 if (
                     isinstance(url, str)
