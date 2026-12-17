@@ -64,6 +64,7 @@ from persistence.session_repository import (
 from runtime.service import HarnessRuntime
 from sandbox.pool import AsyncSandboxPool
 
+from tools.academic_search import AsyncAcademicSearch
 
 # --------------------------------------------------
 # Application lifecycle
@@ -101,8 +102,19 @@ async def lifespan(app: FastAPI):
             api_key=os.environ["GROQ_API_KEY"],
             max_retries=0,
             timeout=30.0
-        ) as groq_client
+        ) as groq_client,
+
+        httpx2.AsyncClient(
+            timeout=15.0,
+            follow_redirects=False,
+            headers={
+                "User-Agent": "Harness100/0.1"
+            }
+        ) as research_client
+
     ):
+
+# Persistence and coordination
 
         # Persistence and coordination
 
@@ -170,7 +182,15 @@ async def lifespan(app: FastAPI):
 
         # Built-in agent profiles
 
-        profiles = create_agent_profiles(sandbox_pool)
+        academic_search = AsyncAcademicSearch(
+            client=research_client,
+            mailto=os.getenv("CROSSREF_EMAIL")
+        )
+
+        profiles = create_agent_profiles(
+            sandbox_pool=sandbox_pool,
+            academic_search=academic_search
+        )
 
         # Persistent runtime
 
