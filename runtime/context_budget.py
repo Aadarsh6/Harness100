@@ -27,8 +27,14 @@ RESEARCH_FIELDS = {
         "results",
         "content",
         "content_truncated"
+    ),
+
+    "fetch_source": (
+        None,
+        "content",
+        "content_truncated"
     )
-}
+}   
 
 
 def _research_results(messages):
@@ -70,9 +76,9 @@ def _research_results(messages):
 
             if (
                 isinstance(payload, dict)
-                and isinstance(
-                    payload.get(collection),
-                    list
+                and (
+                    collection is None
+                    or isinstance(payload.get(collection), list)
                 )
             ):
 
@@ -138,7 +144,13 @@ def build_research_context(
 
             changed = False
 
-            for source in payload[collection]:
+            sources = (
+                [payload]
+                if collection is None
+                else payload[collection]
+            )
+
+            for source in sources:
 
                 if not isinstance(source, dict):
 
