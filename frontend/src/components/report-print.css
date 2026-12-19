@@ -1,0 +1,128 @@
+.research-print-root {
+  display: none;
+}
+
+@page harness-report {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+
+  html:has(body > .research-print-root),
+  body:has(> .research-print-root) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  body:has(> .research-print-root)
+    > :not(.research-print-root) {
+    display: none !important;
+  }
+
+  .research-print-root {
+    display: block !important;
+    page: harness-report;
+    width: 100%;
+    background: white !important;
+    color: #172033 !important;
+    font-family: Arial, sans-serif;
+  }
+
+  .research-print-root .research-markdown {
+    margin: 0;
+    color: #172033 !important;
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  .research-print-root h1 {
+    font-size: 24pt;
+    line-height: 1.2;
+    margin-bottom: 18pt;
+  }
+
+  .research-print-root h2 {
+    font-size: 16pt;
+    margin-top: 18pt;
+    margin-bottom: 8pt;
+  }
+
+  .research-print-root h3 {
+    font-size: 13pt;
+    margin-top: 12pt;
+  }
+
+  .research-print-root h1,
+  .research-print-root h2,
+  .research-print-root h3 {
+    color: #101827;
+    break-after: avoid;
+  }
+
+  .research-print-root p {
+    margin: 8pt 0;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .research-print-root ul,
+  .research-print-root ol {
+    padding-left: 20pt;
+  }
+
+  .research-print-root a {
+    color: #1759a3 !important;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .research-print-root hr {
+    border: 0;
+    border-top: 1px solid #d1d5db;
+    margin: 16pt 0;
+  }
+
+  .research-print-root table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+
+  .research-print-root th,
+  .research-print-root td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 7pt;
+    overflow-wrap: anywhere;
+  }
+
+  .research-print-root th {
+    background: #f1f5f9 !important;
+  }
+
+  .research-print-root tr {
+    break-inside: avoid;
+  }
+
+  .research-print-root thead {
+    display: table-header-group;
+  }
+
+  .research-print-root .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .research-print-root pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+    color: #172033 !important;
+    background: #f1f5f9 !important;
+  }
+
+  .research-print-root blockquote {
+    border-left: 3px solid #94a3b8;
+    padding-left: 10pt;
+    color: #475569;
+  }
+}
