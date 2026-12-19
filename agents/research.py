@@ -3,11 +3,13 @@ from runtime.tools import ToolRegistry
 
 from tools.academic_search import AsyncAcademicSearch
 from tools.web_search import AsyncWebSearch
+from tools.page_fetch import AsyncPageFetch
 
 
 def create_research_registry(
     academic_search: AsyncAcademicSearch,
-    web_search: AsyncWebSearch | None = None
+    web_search: AsyncWebSearch | None = None,
+    page_fetch: AsyncPageFetch | None = None
 ) -> ToolRegistry:
 
     registry = ToolRegistry()
