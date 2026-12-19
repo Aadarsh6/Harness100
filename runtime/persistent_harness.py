@@ -8,6 +8,11 @@ from persistence.session_repository import SessionConflictError
 
 from research.citations import validate_citations
 
+import json
+
+from research.source_policy import authorize_source_fetch
+
+
 class PersistentAsyncHarness(AsyncHarness):
 
     def __init__(
@@ -300,6 +305,21 @@ class PersistentAsyncHarness(AsyncHarness):
                         tool_call.name
                     )
 
+                rejection = None
+                
+                if tool_call.name == "fetch_source":
+                
+                    rejection = authorize_source_fetch(
+                        messages=messages,
+                        arguments=tool_call.arguments
+                    )
+                
+                if rejection is not None:
+                
+                    tool_result = json.dumps(rejection)
+                
+                else:
+                
                     tool_result = await self._execute_tool(
                         tool_call.name,
                         tool_call.arguments
