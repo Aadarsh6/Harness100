@@ -67,6 +67,8 @@ from sandbox.pool import AsyncSandboxPool
 from tools.academic_search import AsyncAcademicSearch
 from tools.web_search import AsyncWebSearch
 
+from tools.page_fetch import AsyncPageFetch
+
 # --------------------------------------------------
 # Application lifecycle
 # --------------------------------------------------
@@ -193,10 +195,16 @@ async def lifespan(app: FastAPI):
             api_key=os.getenv("TAVILY_API_KEY")
         )
 
+        page_fetch = AsyncPageFetch(
+            client=research_client,
+            api_key=os.getenv("TAVILY_API_KEY")
+        )
+
         profiles = create_agent_profiles(
             sandbox_pool=sandbox_pool,
             academic_search=academic_search,
-            web_search=web_search
+            web_search=web_search,
+            page_fetch=page_fetch
         )
 
         # Persistent runtime
