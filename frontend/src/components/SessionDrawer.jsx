@@ -9,6 +9,7 @@ import { cn, fmtDuration, timeAgo, titleCase } from "../lib/format";
 import { STATUS, TERMINAL } from "../lib/status";
 import CitationValidation from "./CitationValidation";
 import ResearchReport from "./ResearchReport";
+import ReportExport from "./ReportExport";
 
 function parseJSON(value) {
   if (typeof value !== "string") return value;
@@ -455,6 +456,15 @@ export default function SessionDrawer({ sessionId, onClose }) {
     <CitationValidation
       validation={result.citation_validation}
     />
+
+    {session.agent_type === "research" &&
+  session.status === "completed" &&
+  answerKey && (
+    <ReportExport
+      session={session}
+      content={result[answerKey]}
+    />
+  )}
 
 {answerKey && (
   session.agent_type === "research" ? (
