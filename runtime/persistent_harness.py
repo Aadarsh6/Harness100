@@ -13,6 +13,56 @@ import json
 from research.source_policy import authorize_source_fetch
 
 
+MAX_TOOL_CALLS_PER_RESPONSE = 4
+MAX_TOOL_CALLS_PER_SESSION = 12
+
+
+def check_tool_budget(messages, requested, step):
+
+    # Allow a final text response even when
+    # the tool budget has been exhausted.
+
+    if requested == 0:
+
+        return None
+
+    used = sum(
+        len(message.get("tool_calls") or [])
+        for message in messages
+        if message.get("role") == "assistant"
+    )
+
+    if requested > MAX_TOOL_CALLS_PER_RESPONSE:
+
+        reason = "response_tool_limit"
+
+    elif used + requested > MAX_TOOL_CALLS_PER_SESSION:
+
+        reason = "session_tool_limit"
+
+    else:
+
+        return None
+
+    return {
+        "status": "tool_budget_exceeded",
+        "output": None,
+        "steps": step,
+        "reason": reason,
+
+        "previous_tool_calls": used,
+        "requested_tool_calls": requested,
+
+        "max_tool_calls_per_response": (
+            MAX_TOOL_CALLS_PER_RESPONSE
+        ),
+
+        "max_tool_calls_per_session": (
+            MAX_TOOL_CALLS_PER_SESSION
+        )
+    }
+
+
 class PersistentAsyncHarness(AsyncHarness):
 
     def __init__(
@@ -250,10 +300,8 @@ class PersistentAsyncHarness(AsyncHarness):
 
                 return failed["result"]
 
-            # 3. Preserve assistant message and metadata
-            # Append to original history, not compacted context
-
-            messages.append(response.to_message())
+            # 3. Check the execution budget before
+            # recording or executing requested tools.
 
             provider_name = self.provider.active_provider
 
@@ -263,11 +311,28 @@ class PersistentAsyncHarness(AsyncHarness):
                     "Session provider is not pinned"
                 )
 
-            result = None
+            result = check_tool_budget(
+                messages=messages,
+                requested=len(response.tool_calls or []),
+                step=step
+            )
 
-            # 4. Handle final response
+            if result is None:
 
-            if not response.tool_calls:
+                # Preserve original, uncompacted history.
+
+                messages.append(response.to_message())
+
+            # 4. Handle the model response
+
+            if result is not None:
+
+                print(
+                    "[BUDGET] Rejected tool batch:",
+                    result["reason"]
+                )
+
+            elif not response.tool_calls:
 
                 result = self._final_result(
                     response,
@@ -304,37 +369,37 @@ class PersistentAsyncHarness(AsyncHarness):
                         "[LLM] Requested:",
                         tool_call.name
                     )
-                
+
                     rejection = None
-                
+
                     if tool_call.name == "fetch_source":
                     
                         rejection = authorize_source_fetch(
                             messages=messages,
                             arguments=tool_call.arguments
                         )
-                
+
                     if rejection is not None:
                     
                         tool_result = json.dumps(rejection)
-                
+
                         print(
                             "[SOURCE POLICY] Rejected:",
                             rejection["error"]
                         )
-                
+
                     else:
                     
                         tool_result = await self._execute_tool(
                             tool_call.name,
                             tool_call.arguments
                         )
-                
+
                     # Both rejected and executed calls must
                     # produce a corresponding tool message.
-                
+
                     print("[TOOL] Result:", tool_result)
-                
+
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tool_call.id,
