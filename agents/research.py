@@ -235,7 +235,16 @@ def create_document_research_profile(
             "Evaluate whether the extracted passages support "
             "your claims. Do not claim to have read an entire "
             "document when only selected passages were extracted. "
-            "Prefer quality of evidence over quantity."
+            "Prefer quality of evidence over quantity. "
+            "Place inline Markdown links to supporting sources "
+            "immediately after important factual and empirical claims. "
+            "A source list at the end is not sufficient. "
+            "Use exact retrieved URLs and meaningful link text. "
+            "Only associate a source with a claim when the available "
+            "evidence actually supports it. "
+            "Qualify or omit unsupported claims. "
+            "Distinguish observed results from speculation "
+            "and correlation from causation."
         ),
         registry_factory=lambda: create_research_registry(
             academic_search,
