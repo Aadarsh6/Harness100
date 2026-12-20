@@ -1,7 +1,7 @@
 # Harness100 — Engineering Build Log
 
 **Author:** Aadarsh Mishra  
-**Period:** 9–20 December 2026  
+**Period:** December 2026  
 **Last updated:** 20 December 2026  
 **Status:** v0.1.0 release candidate — local MVP demonstrated; publication pending
 
