@@ -456,9 +456,9 @@ class SessionRepository:
 
             elif outcome in (
                 "incomplete",
-                "max_steps_reached"
+                "max_steps_reached",
+                "tool_budget_exceeded"
             ):
-
                 target_status = "failed"
 
             else:
