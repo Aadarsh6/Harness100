@@ -331,7 +331,70 @@ class SessionRepository:
 
         return self._decode_session(row)
 
+    async def fail_execution_limit(
+        self,
+        session_id,
+        expected_version,
+        completed_steps,
+        fencing_token,
+        max_claims
+    ):
 
+        if (
+            type(max_claims) is not int
+            or max_claims < 1
+            or type(fencing_token) is not int
+            or fencing_token <= max_claims
+        ):
+
+            raise ValueError(
+                "Execution claim limit not exceeded"
+            )
+
+        result = {
+            "status": "execution_claim_limit_exceeded",
+            "output": None,
+            "steps": completed_steps,
+            "error": "execution_claim_limit_exceeded",
+            "fencing_token": fencing_token,
+            "max_execution_claims": max_claims
+        }
+
+        async with self.pool.acquire(
+            timeout=5
+        ) as connection:
+
+            row = await connection.fetchrow(
+                """
+                UPDATE sessions
+
+                SET status = 'failed',
+                    result = $4::jsonb,
+                    version = version + 1,
+                    updated_at = NOW()
+
+                WHERE session_id = $1
+                AND version = $2
+                AND completed_steps = $3
+                AND fencing_token = $5
+                AND status = 'running'
+
+                RETURNING *
+                """,
+                session_id,
+                expected_version,
+                completed_steps,
+                json.dumps(result),
+                fencing_token
+            )
+
+        if row is None:
+
+            raise SessionConflictError(
+                "Execution limit update rejected"
+            )
+
+        return self._decode_session(row)
 
 
     async def fail_provider(
