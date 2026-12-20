@@ -27,7 +27,7 @@ Rather than relying on a prebuilt agent orchestration framework, this project im
 - **Operator dashboard:** Submit sessions, inspect histories and results, request cancellation, see provider and infrastructure metrics, and export research reports.
 - **Execution safeguards:** Step limits, tool-call budgets, context budgets and bounded execution ownership claims.
 
-![Harness100 runtime dashboard](docs/screenshots/overview.webp)
+![Harness100 runtime dashboard](docs/screenshots/overview.webp.png)
 
 ## Dashboard
 
