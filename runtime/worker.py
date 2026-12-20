@@ -309,10 +309,17 @@ class PersistentWorker:
 
                     await pause(poll_interval)
 
-                except LeaseLostError:
-
-                    print("[WORKER] Lease lost")
-
+                except LeaseLostError as error:
+                
+                    cause = error.__cause__
+                
+                    print(
+                        f"[WORKER] Lease lost: "
+                        f"worker={self.worker_id}, "
+                        f"reason={error}, "
+                        f"cause={type(cause).__name__ if cause else 'none'}"
+                    )
+                
                     await pause(error_backoff)
 
                 except Exception as error:
