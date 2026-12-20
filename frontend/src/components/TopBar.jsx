@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { Button, Dot } from "./ui";
 import { cn } from "../lib/format";
 import { useNow } from "../hooks/useNow";
+import ThemeToggle from "./themeToggle";
 
 // A 3x3 dot grid that spells an H: the harness, and the grid of agents it holds
 function Mark() {
@@ -98,9 +99,10 @@ export default function TopBar({ view, metricsQuery, onNew }) {
 
         <div className="ml-auto flex items-center gap-5">
           <LiveStatus query={metricsQuery} />
+          <ThemeToggle/>
           <Button variant="primary" onClick={onNew}>
             <Plus size={15} strokeWidth={2.25} />
-            New session
+            New session 
           </Button>
         </div>
       </div>

@@ -49,7 +49,7 @@ export function StatusBadge({ status }) {
 }
 
 const VARIANTS = {
-  primary: "bg-fg text-canvas hover:bg-white",
+  primary: "bg-fg text-canvas hover:bg-run hover:text-white",
   secondary: "border border-line-strong bg-raised text-fg hover:bg-[#272d36]",
   ghost: "text-fg-2 hover:bg-raised hover:text-fg",
   danger: "border border-bad/40 text-bad hover:bg-bad/10",
