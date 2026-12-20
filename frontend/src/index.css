@@ -1,65 +1,105 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+/* Colors resolve through CSS variables, so every existing class
+   (bg-panel, text-fg-2, border-line, text-ok ...) follows the theme. */
+@theme inline {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Surfaces: graphite, stepped by tone rather than shadow */
-  --color-canvas: #14171c;
-  --color-panel: #191d23;
-  --color-raised: #20252c;
-  --color-sunken: #101317;
-  --color-line: #29303a;
-  --color-line-strong: #3a424e;
-
-  /* Text */
-  --color-fg: #eceef2;
-  --color-fg-2: #a9b1bc;
-  --color-fg-3: #7e8794;
-
-  /* Color is reserved for state */
-  --color-ok: #52d0a0;
-  --color-run: #6ba8ff;
-  --color-wait: #e6b566;
-  --color-bad: #ff7d7d;
-  --color-idle: #8a93a0;
+  --color-canvas: var(--c-canvas);
+  --color-panel: var(--c-panel);
+  --color-raised: var(--c-raised);
+  --color-sunken: var(--c-sunken);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-fg-2: var(--c-fg-2);
+  --color-fg-3: var(--c-fg-3);
+  --color-ok: var(--c-ok);
+  --color-run: var(--c-run);
+  --color-wait: var(--c-wait);
+  --color-bad: var(--c-bad);
+  --color-idle: var(--c-idle);
 }
 
-html { color-scheme: dark; }
+/* Square corners everywhere; rounded-full still works for dots. */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+}
+
+:root {
+  color-scheme: light;
+  --c-canvas: #f2f3f0;
+  --c-panel: #fafaf8;
+  --c-raised: #e9ebe6;
+  --c-sunken: #eceee9;
+  --c-line: #d6d9d2;
+  --c-line-strong: #aeb3a9;
+  --c-fg: #15181c;
+  --c-fg-2: #4f565e;
+  --c-fg-3: #6f767e;
+  --c-ok: #1f7a55;
+  --c-run: #2650c9;
+  --c-wait: #a8690d;
+  --c-bad: #c0392b;
+  --c-idle: #6f767e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #121417;
+  --c-panel: #181b1f;
+  --c-raised: #20242a;
+  --c-sunken: #0e1013;
+  --c-line: #2a2f36;
+  --c-line-strong: #424a55;
+  --c-fg: #eceef2;
+  --c-fg-2: #a9b1bc;
+  --c-fg-3: #7e8794;
+  --c-ok: #52d0a0;
+  --c-run: #6ba8ff;
+  --c-wait: #e6b566;
+  --c-bad: #ff7d7d;
+  --c-idle: #8a93a0;
+}
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: var(--color-canvas);
-  color: var(--color-fg);
+  background: var(--c-canvas);
+  color: var(--c-fg);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 2px solid var(--color-run); outline-offset: 2px; border-radius: 4px; }
-::selection { background: color-mix(in oklab, var(--color-run) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--c-run); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--c-run) 30%, transparent); }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 
-/* Connectors in the runtime path: a still rail, or a moving dash while work flows */
-.rail-x { height: 1px; background: var(--color-line-strong); }
+/* Pipeline rail: only animates while work is actually flowing */
 .flow-x {
-  height: 1px;
-  background-image: repeating-linear-gradient(90deg, var(--color-run) 0 5px, transparent 5px 10px);
-  background-size: 10px 1px;
-  animation: flow-x 0.9s linear infinite;
+  height: 2px;
+  background-image: repeating-linear-gradient(90deg, var(--c-run) 0 6px, transparent 6px 14px);
+  background-size: 14px 2px;
+  animation: flow-x 0.8s linear infinite;
 }
-@keyframes flow-x { to { background-position-x: 10px; } }
+@keyframes flow-x { to { background-position-x: 14px; } }
 
 .pulse { animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
-
 .anim-fade { animation: fade-in 0.16s ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
 .anim-drawer { animation: drawer-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
