@@ -27,6 +27,23 @@ Rather than relying on a prebuilt agent orchestration framework, this project im
 - **Operator dashboard:** Submit sessions, inspect histories and results, request cancellation, see provider and infrastructure metrics, and export research reports.
 - **Execution safeguards:** Step limits, tool-call budgets, context budgets and bounded execution ownership claims.
 
+![Harness100 runtime dashboard](docs/screenshots/overview.webp)
+
+## Dashboard
+
+### Session management
+
+![Agent session execution](docs/screenshots/sessions.webp)
+
+### Research and citation validation
+
+![Research report with citation provenance](docs/screenshots/research-report.webp)
+
+### Runtime observability
+
+![Live provider and infrastructure metrics](docs/screenshots/activity.webp)
+
+
 ## Architecture
 
 ```mermaid
