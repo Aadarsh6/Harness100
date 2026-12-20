@@ -12,3 +12,4 @@ node_modules/
 dist/
 # Local research session exports
 /benchmarks/results/research_cognition*.json
+/benchmarks/results/
