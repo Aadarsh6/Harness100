@@ -23,8 +23,8 @@ function Node({ title, source, flowing, children }) {
         <span aria-hidden="true" className="flow-x absolute inset-x-0 top-0" />
       )}
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] font-medium text-fg-2">{title}</h3>
-        <span className="text-xs text-fg-3">{source}</span>
+        <h3 className="text-[11px] font-medium uppercase tracking-[0.09em] text-fg-3">{title}</h3>
+        <span className="hidden text-xs text-fg-3 xl:inline">{source}</span>
       </div>
       {children}
     </div>
@@ -34,7 +34,7 @@ function Node({ title, source, flowing, children }) {
 function Big({ value, unit }) {
   return (
     <p className="mt-4 flex items-baseline gap-2">
-      <span className="font-serif text-[48px] leading-none tracking-[-0.02em] tabular-nums">
+      <span className="font-serif text-[46px] leading-none tracking-[-0.02em] tabular-nums">
         {value}
       </span>
       <span className="text-[13px] text-fg-3">{unit}</span>
@@ -49,7 +49,7 @@ export default function Pipeline({ metrics, samples }) {
 
   return (
     <div className="grid gap-px border-y border-line border-t-fg bg-line sm:grid-cols-2 lg:grid-cols-4">
-      <Node title="Job queue" source="Redis" flowing={queue.pending > 0}>
+      <Node title="01 · Job queue" source="Redis" flowing={queue.pending > 0}>
         <Big
           value={fmtInt(queue.pending)}
           unit={queue.pending === 1 ? "job pending" : "jobs pending"}
@@ -60,7 +60,7 @@ export default function Pipeline({ metrics, samples }) {
         </p>
       </Node>
 
-      <Node title="Workers" source="Services" flowing={workers.running > 0 && queue.pending > 0}>
+      <Node title="02 · Workers" source="Services" flowing={workers.running > 0 && queue.pending > 0}>
         <Big value={workers.running} unit={`of ${workers.configured} running`} />
         <div className="mt-4">
           <SegmentMeter
@@ -76,7 +76,7 @@ export default function Pipeline({ metrics, samples }) {
         </p>
       </Node>
 
-      <Node title="Model providers" source="LLM gateway" flowing={recentCalls(samples) > 0}>
+      <Node title="03 · Model providers" source="LLM gateway" flowing={recentCalls(samples) > 0}>
         <Big value={fmtInt(totalCalls)} unit="calls so far" />
         <ul className="mt-4 space-y-3">
           {providers.map((p) => (
@@ -100,7 +100,7 @@ export default function Pipeline({ metrics, samples }) {
         </ul>
       </Node>
 
-      <Node title="Code sandbox" source="Docker" flowing={sandbox.active > 0}>
+      <Node title="04 · Code sandbox" source="Docker" flowing={sandbox.active > 0}>
         <Big value={sandbox.active} unit={`of ${sandbox.maxConcurrency} slots busy`} />
         <div className="mt-4">
           <SegmentMeter

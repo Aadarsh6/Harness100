@@ -21,6 +21,7 @@
   --color-wait: var(--c-wait);
   --color-bad: var(--c-bad);
   --color-idle: var(--c-idle);
+  --color-acc: var(--c-acc);
 }
 
 /* Square corners everywhere; rounded-full still works for dots. */
@@ -35,38 +36,40 @@
 
 :root {
   color-scheme: light;
-  --c-canvas: #f2f3f0;
-  --c-panel: #fafaf8;
-  --c-raised: #e9ebe6;
-  --c-sunken: #eceee9;
-  --c-line: #d6d9d2;
-  --c-line-strong: #aeb3a9;
-  --c-fg: #15181c;
-  --c-fg-2: #4f565e;
-  --c-fg-3: #6f767e;
-  --c-ok: #1f7a55;
-  --c-run: #2650c9;
-  --c-wait: #a8690d;
+  --c-canvas: #f4f1ea;
+  --c-panel: #fbf9f4;
+  --c-raised: #ece8dd;
+  --c-sunken: #efebe1;
+  --c-line: #d9d4c7;
+  --c-line-strong: #b9b3a3;
+  --c-fg: #1b1a17;
+  --c-fg-2: #5c584f;
+  --c-fg-3: #7d786c;
+  --c-ok: #2f7d5b;
+  --c-run: #2e5fa8;
+  --c-wait: #b7791f;
   --c-bad: #c0392b;
-  --c-idle: #6f767e;
+  --c-idle: #7d786c;
+  --c-acc: #d9482b;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-canvas: #121417;
-  --c-panel: #181b1f;
-  --c-raised: #20242a;
-  --c-sunken: #0e1013;
-  --c-line: #2a2f36;
-  --c-line-strong: #424a55;
-  --c-fg: #eceef2;
-  --c-fg-2: #a9b1bc;
-  --c-fg-3: #7e8794;
-  --c-ok: #52d0a0;
-  --c-run: #6ba8ff;
-  --c-wait: #e6b566;
-  --c-bad: #ff7d7d;
-  --c-idle: #8a93a0;
+  --c-canvas: #121110;
+  --c-panel: #181715;
+  --c-raised: #201f1c;
+  --c-sunken: #0e0d0c;
+  --c-line: #2b2926;
+  --c-line-strong: #3d3a35;
+  --c-fg: #ece8df;
+  --c-fg-2: #a8a296;
+  --c-fg-3: #8a8579;
+  --c-ok: #5cc79a;
+  --c-run: #7aa7ff;
+  --c-wait: #e0b04f;
+  --c-bad: #ff7b6b;
+  --c-idle: #8a8579;
+  --c-acc: #ff6a45;
 }
 
 body {
@@ -84,7 +87,7 @@ body {
 * { scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 2px solid var(--c-run); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 2px; }
 ::selection { background: color-mix(in oklab, var(--c-run) 30%, transparent); }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -92,7 +95,7 @@ summary::-webkit-details-marker { display: none; }
 /* Pipeline rail: only animates while work is actually flowing */
 .flow-x {
   height: 2px;
-  background-image: repeating-linear-gradient(90deg, var(--c-run) 0 6px, transparent 6px 14px);
+  background-image: repeating-linear-gradient(90deg, var(--c-acc) 0 6px, transparent 6px 14px);
   background-size: 14px 2px;
   animation: flow-x 0.8s linear infinite;
 }

@@ -8,10 +8,13 @@ import SessionsTable from "./SessionsTable";
 import StatusHero from "./StatusHero";
 import { SectionHeading } from "./ui";
 import { deriveHealth } from "../lib/status";
+import { useSessions } from "../hooks/useRuntime";
 
 export default function Overview({ metrics, samples, query, selectedId, onSelect, onNew }) {
   const error = query.error?.message ?? null;
   const health = deriveHealth(metrics, error);
+  const recent = useSessions({ limit: 100 }).data?.items ?? [];
+  const running = recent.filter((s) => s.status === "running").length;
 
   return (
     <div className="space-y-16">
@@ -28,6 +31,7 @@ export default function Overview({ metrics, samples, query, selectedId, onSelect
 
         <StatusHero
           health={health}
+          running={running}
           onRetry={() => query.refetch()}
           retrying={query.isFetching}
         />
