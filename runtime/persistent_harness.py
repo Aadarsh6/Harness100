@@ -299,34 +299,42 @@ class PersistentAsyncHarness(AsyncHarness):
                 # Execute complete tool-call batch
 
                 for tool_call in response.tool_calls:
-
+                
                     print(
                         "[LLM] Requested:",
                         tool_call.name
                     )
-
-                rejection = None
                 
-                if tool_call.name == "fetch_source":
+                    rejection = None
                 
-                    rejection = authorize_source_fetch(
-                        messages=messages,
-                        arguments=tool_call.arguments
-                    )
+                    if tool_call.name == "fetch_source":
+                    
+                        rejection = authorize_source_fetch(
+                            messages=messages,
+                            arguments=tool_call.arguments
+                        )
                 
-                if rejection is not None:
+                    if rejection is not None:
+                    
+                        tool_result = json.dumps(rejection)
                 
-                    tool_result = json.dumps(rejection)
+                        print(
+                            "[SOURCE POLICY] Rejected:",
+                            rejection["error"]
+                        )
                 
-                else:
+                    else:
+                    
+                        tool_result = await self._execute_tool(
+                            tool_call.name,
+                            tool_call.arguments
+                        )
                 
-                    tool_result = await self._execute_tool(
-                        tool_call.name,
-                        tool_call.arguments
-                    )
-
+                    # Both rejected and executed calls must
+                    # produce a corresponding tool message.
+                
                     print("[TOOL] Result:", tool_result)
-
+                
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tool_call.id,
