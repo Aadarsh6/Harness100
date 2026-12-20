@@ -33,15 +33,15 @@ Rather than relying on a prebuilt agent orchestration framework, this project im
 
 ### Session management
 
-![Agent session execution](docs/screenshots/sessions.webp)
+![Agent session execution](docs/screenshots/sessions.webp.png)
 
 ### Research and citation validation
 
-![Research report with citation provenance](docs/screenshots/research-report.webp)
+![Research report with citation provenance](docs/screenshots/research-report.webp.png)
 
 ### Runtime observability
 
-![Live provider and infrastructure metrics](docs/screenshots/activity.webp)
+![Live provider and infrastructure metrics](docs/screenshots/activity.webp.png)
 
 
 ## Architecture
