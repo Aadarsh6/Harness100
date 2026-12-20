@@ -1,4 +1,3 @@
-
 import asyncio
 import traceback
 
@@ -25,6 +24,8 @@ TERMINAL_STATES = {
     "failed",
     "cancelled"
 }
+
+MAX_EXECUTION_CLAIMS = 4
 
 
 class PersistentWorker:
@@ -58,7 +59,7 @@ class PersistentWorker:
             raise ValueError(
                 "A profile registry or tool factory is required"
             )
-        
+
         self.verifier = verifier
 
         self.lease_ttl_ms = lease_ttl_ms
@@ -135,7 +136,7 @@ class PersistentWorker:
                 "[WORKER] Orphaned job detected:",
                 job.session_id
             )
-        
+
             return
 
         # Duplicate delivery of a finished session
@@ -156,8 +157,6 @@ class PersistentWorker:
                 "Legacy execution cannot be reclaimed"
             )
 
-        provider = self._create_provider(session)
-        registry = self._create_registry(session)
         # Confirm lease after reading the session snapshot
 
         await self._confirm_ownership(lease)
@@ -177,6 +176,30 @@ class PersistentWorker:
         # Confirm ownership again before executing
 
         await self._confirm_ownership(lease)
+
+        if (
+            claimed["fencing_token"]
+            > MAX_EXECUTION_CLAIMS
+        ):
+
+            print(
+                "[WORKER] Execution claim limit exceeded:",
+                job.session_id
+            )
+
+            failed = await self.repository.fail_execution_limit(
+                session_id=job.session_id,
+                expected_version=claimed["version"],
+                completed_steps=claimed["completed_steps"],
+                fencing_token=claimed["fencing_token"],
+                max_claims=MAX_EXECUTION_CLAIMS
+            )
+
+            return failed["result"]
+
+        provider = self._create_provider(claimed)
+
+        registry = self._create_registry(claimed)
 
         harness = PersistentAsyncHarness(
             provider=provider,
@@ -417,23 +440,23 @@ class PersistentWorker:
                 )
 
             except SessionConflictError:
-            
+
                 stored = await self.repository.get_session(
                     job.session_id
                 )
-            
+
                 if (
                     stored is None
                     or stored["status"] not in TERMINAL_STATES
                 ):
-            
+
                     print("[WORKER] Ownership conflict")
-            
+
                     return "conflict"
-            
+
                 print("[WORKER] Session already terminal")
 
-                        # 3. Independently verify durable final state
+            # 3. Independently verify durable final state
 
             stored = await self.repository.get_session(
                 job.session_id
