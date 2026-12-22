@@ -113,7 +113,7 @@ export default function ActivityCharts({ samples }) {
         />
         <ChartCell
           title="Average latency"
-          note="Mean time of successful calls since the runtime started."
+          note="Mean time per model attempt since the runtime started."
           series={providerSeries}
           rows={data.latency}
           format={fmtMs}

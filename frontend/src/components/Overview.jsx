@@ -3,7 +3,7 @@ import { WifiOff } from "lucide-react";
 import ActivityCharts from "./ActivityCharts";
 import Pipeline from "./Pipeline";
 import ProviderTable from "./ProviderTable";
-import SessionHealth from "./SessionHealth";
+import SessionHealth from "./sessionHealth";
 import SessionsTable from "./SessionsTable";
 import StatusHero from "./StatusHero";
 import { SectionHeading } from "./ui";

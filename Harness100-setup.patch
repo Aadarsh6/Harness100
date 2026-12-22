@@ -1,0 +1,52 @@
+diff --git a/.env.example b/.env.example
+index 6dca88a..10131b2 100644
+--- a/.env.example
++++ b/.env.example
+@@ -10,4 +10,6 @@ HARNESS_DB_PASSWORD=
+ HARNESS_REDIS_HOST=127.0.0.1
+ HARNESS_REDIS_PORT=6380
+ 
+-TAVILY_API_KEY=
+\ No newline at end of file
++TAVILY_API_KEY=
++GEMINI_MODEL=
++GROQ_MODEL=
+diff --git a/frontend/src/components/ActivityCharts.jsx b/frontend/src/components/ActivityCharts.jsx
+index d25f814..d240cc6 100644
+--- a/frontend/src/components/ActivityCharts.jsx
++++ b/frontend/src/components/ActivityCharts.jsx
+@@ -113,7 +113,7 @@ export default function ActivityCharts({ samples }) {
+         />
+         <ChartCell
+           title="Average latency"
+-          note="Mean time of successful calls since the runtime started."
++          note="Mean time per model attempt since the runtime started."
+           series={providerSeries}
+           rows={data.latency}
+           format={fmtMs}
+diff --git a/frontend/src/components/Overview.jsx b/frontend/src/components/Overview.jsx
+index d8a8d51..6089897 100644
+--- a/frontend/src/components/Overview.jsx
++++ b/frontend/src/components/Overview.jsx
+@@ -3,7 +3,7 @@ import { WifiOff } from "lucide-react";
+ import ActivityCharts from "./ActivityCharts";
+ import Pipeline from "./Pipeline";
+ import ProviderTable from "./ProviderTable";
+-import SessionHealth from "./SessionHealth";
++import SessionHealth from "./sessionHealth";
+ import SessionsTable from "./SessionsTable";
+ import StatusHero from "./StatusHero";
+ import { SectionHeading } from "./ui";
+diff --git a/frontend/src/components/TopBar.jsx b/frontend/src/components/TopBar.jsx
+index e091f2f..2be1624 100644
+--- a/frontend/src/components/TopBar.jsx
++++ b/frontend/src/components/TopBar.jsx
+@@ -1,7 +1,7 @@
+ import { Plus } from "lucide-react";
+ 
+ import { Button, Dot } from "./ui";
+-import ThemeToggle from "./themeToggle";
++import ThemeToggle from "./ThemeToggle";
+ import { cn } from "../lib/format";
+ import { useNow } from "../hooks/useNow";
+ 
