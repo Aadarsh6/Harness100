@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
 import { Button, Dot } from "./ui";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "./themeToggle"; 
 import { cn } from "../lib/format";
 import { useNow } from "../hooks/useNow";
 
